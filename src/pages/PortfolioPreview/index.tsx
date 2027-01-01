@@ -1,14 +1,16 @@
-import { ArrowDown, ArrowUpRight, Github, Linkedin, Mail } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Github, Linkedin, Mail, Moon, Sun } from 'lucide-react';
 import { useEffect, useMemo, useRef } from 'react';
+import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { fetchPublicProjects, type PublicProject } from '@/shared/api/public';
 import { useLocalStorageSWR } from '@/shared/hooks/useLocalStorageSWR';
+import { useTheme } from '@/features/theme';
 import cvPdf from '@/assets/cv/JUAN_ALBARRACIN_CV.pdf';
 
 const glyphs = ' .,:;+=*#%@01{}[]<>/\\';
 
-function AsciiField() {
+function AsciiField({ isDark }: { isDark: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -62,7 +64,7 @@ function AsciiField() {
           const glyph = glyphs[glyphIndex];
 
           context.globalAlpha = 0.3 + light * 0.68;
-          context.fillStyle = light > 0.78 ? '#d2fc55' : light > 0.4 ? '#fff0d3' : '#817d72';
+          context.fillStyle = light > 0.78 ? (isDark ? '#d2fc55' : '#577900') : light > 0.4 ? (isDark ? '#fff0d3' : '#171717') : (isDark ? '#817d72' : '#9a9a90');
           context.fillText(glyph, centerX + rotatedX * radius * 0.86, centerY + projectedY * radius * 0.86);
         }
       }
@@ -145,6 +147,7 @@ function getProjectDescription(project: PublicProject, language: string) {
 
 export function PortfolioPreviewPage() {
   const { i18n } = useTranslation();
+  const { isDark, toggleTheme } = useTheme();
   const language = i18n.language.startsWith('es') ? 'es' : 'en';
   const isSpanish = language === 'es';
   const { data: projects, isLoading } = useLocalStorageSWR('public-projects-cache', fetchPublicProjects);
@@ -169,8 +172,8 @@ export function PortfolioPreviewPage() {
 
   useEffect(() => {
     document.title = isSpanish
-      ? 'Juan Camilo Albarracín — Backend Engineer & AI Systems'
-      : 'Juan Camilo Albarracín — Backend Engineer & AI Systems';
+      ? 'Juan Camilo Albarracín — Ingeniería Backend e IA'
+      : 'Juan Camilo Albarracín — Backend Engineering & AI';
   }, [isSpanish]);
 
   const toggleLanguage = () => {
@@ -178,7 +181,21 @@ export function PortfolioPreviewPage() {
   };
 
   return (
-    <main id='top' className='min-h-screen overflow-hidden bg-[#050505] text-[#fff0d3] selection:bg-[#d2fc55] selection:text-black'>
+    <main
+      id='top'
+      data-portfolio-theme={isDark ? 'dark' : 'light'}
+      style={{
+        '--portfolio-bg': isDark ? '#050505' : '#f7f6f0',
+        '--portfolio-fg': isDark ? '#fff0d3' : '#171717',
+        '--portfolio-surface': isDark ? '#0c0c0b' : '#fffef9',
+        '--portfolio-muted': isDark ? '#aaa498' : '#55564f',
+        '--portfolio-soft': isDark ? '#8c887e' : '#73746c',
+        '--portfolio-border': isDark ? 'rgba(255,240,211,.16)' : 'rgba(23,23,23,.16)',
+        '--portfolio-accent': isDark ? '#d2fc55' : '#577900',
+        '--portfolio-red': isDark ? '#ff5037' : '#d8432e',
+      } as CSSProperties}
+      className='min-h-screen overflow-hidden bg-[var(--portfolio-bg)] text-[var(--portfolio-fg)] selection:bg-[var(--portfolio-accent)] selection:text-[var(--portfolio-bg)] transition-colors duration-500'
+    >
       <style>{`
         @keyframes preview-marquee {
           from { transform: translateX(0); }
@@ -196,20 +213,23 @@ export function PortfolioPreviewPage() {
       `}</style>
 
       <header className='relative z-20 mx-auto flex w-full max-w-[1600px] items-center justify-between px-5 py-6 sm:px-9 lg:px-14'>
-        <a href='#top' className='font-mono text-xs font-bold tracking-[.18em] text-[#fff0d3]'>
-          JCA<span className='ml-2 text-[#d2fc55]'>/ 27</span>
+        <a href='#top' className='font-mono text-xs font-bold tracking-[.18em] text-[var(--portfolio-fg)]'>
+          JCA<span className='ml-2 text-[var(--portfolio-accent)]'>/ 27</span>
         </a>
-        <nav aria-label={isSpanish ? 'Navegación principal' : 'Main navigation'} className='hidden items-center gap-8 font-mono text-[10px] uppercase tracking-[.16em] text-[#b7b1a4] md:flex'>
-          <a href='#work' className='transition-colors hover:text-[#d2fc55]'>{isSpanish ? 'Proyectos' : 'Work'}</a>
-          <a href='#engineering' className='transition-colors hover:text-[#d2fc55]'>{isSpanish ? 'Ingeniería' : 'Engineering'}</a>
-          <Link to='/blog' className='transition-colors hover:text-[#d2fc55]'>{isSpanish ? 'Notas' : 'Notes'}</Link>
-          <a href='#contact' className='transition-colors hover:text-[#d2fc55]'>{isSpanish ? 'Contacto' : 'Contact'}</a>
+        <nav aria-label={isSpanish ? 'Navegación principal' : 'Main navigation'} className='hidden items-center gap-8 font-mono text-[10px] uppercase tracking-[.16em] text-[var(--portfolio-muted)] md:flex'>
+          <a href='#work' className='transition-colors hover:text-[var(--portfolio-accent)]'>{isSpanish ? 'Proyectos' : 'Work'}</a>
+          <a href='#engineering' className='transition-colors hover:text-[var(--portfolio-accent)]'>{isSpanish ? 'Ingeniería' : 'Engineering'}</a>
+          <Link to='/blog' className='transition-colors hover:text-[var(--portfolio-accent)]'>{isSpanish ? 'Notas' : 'Notes'}</Link>
+          <a href='#contact' className='transition-colors hover:text-[var(--portfolio-accent)]'>{isSpanish ? 'Contacto' : 'Contact'}</a>
         </nav>
         <div className='flex items-center gap-4'>
-          <button type='button' onClick={toggleLanguage} className='font-mono text-[10px] tracking-[.16em] text-[#d2fc55] transition-opacity hover:opacity-70' aria-label={isSpanish ? 'Switch to English' : 'Cambiar a español'}>
+          <button type='button' onClick={toggleTheme} className='inline-flex size-9 items-center justify-center rounded-full border border-[var(--portfolio-border)] text-[var(--portfolio-fg)] transition-colors hover:border-[var(--portfolio-accent)] hover:text-[var(--portfolio-accent)]' aria-label={isDark ? (isSpanish ? 'Cambiar a tema claro' : 'Switch to light theme') : (isSpanish ? 'Cambiar a tema oscuro' : 'Switch to dark theme')} title={isDark ? (isSpanish ? 'Tema claro' : 'Light theme') : (isSpanish ? 'Tema oscuro' : 'Dark theme')}>
+            {isDark ? <Sun className='size-4' /> : <Moon className='size-4' />}
+          </button>
+          <button type='button' onClick={toggleLanguage} className='font-mono text-[10px] tracking-[.16em] text-[var(--portfolio-accent)] transition-opacity hover:opacity-70' aria-label={isSpanish ? 'Switch to English' : 'Cambiar a español'}>
             {isSpanish ? 'ES / EN' : 'EN / ES'}
           </button>
-          <a href={cvPdf} download='JUAN_ALBARRACIN_CV.pdf' className='hidden border border-[#fff0d3]/35 px-4 py-2 font-mono text-[10px] uppercase tracking-[.14em] transition-colors hover:border-[#d2fc55] hover:text-[#d2fc55] sm:inline-flex'>
+          <a href={cvPdf} download='JUAN_ALBARRACIN_CV.pdf' className='hidden border border-[var(--portfolio-border)] px-4 py-2 font-mono text-[10px] uppercase tracking-[.14em] transition-colors hover:border-[#d2fc55] hover:text-[var(--portfolio-accent)] sm:inline-flex'>
             {isSpanish ? 'Descargar CV' : 'Download CV'}
           </a>
         </div>
@@ -218,7 +238,7 @@ export function PortfolioPreviewPage() {
       <section className='relative mx-auto flex min-h-[calc(100svh-76px)] w-full max-w-[1600px] flex-col justify-between px-5 pb-7 pt-10 sm:px-9 sm:pt-12 lg:px-14 lg:pb-10'>
         <div className='grid flex-1 items-center gap-6 lg:grid-cols-[1.05fr_.95fr]'>
           <div className='preview-rise relative z-10 max-w-4xl'>
-            <p className='mb-7 font-mono text-[10px] uppercase tracking-[.24em] text-[#d2fc55]'>
+            <p className='mb-7 font-mono text-[10px] uppercase tracking-[.24em] text-[var(--portfolio-accent)]'>
               {isSpanish ? 'Backend engineer · Sistemas distribuidos · IA aplicada' : 'Backend engineer · Distributed systems · Applied AI'}
             </p>
             <h1 className='max-w-5xl text-[clamp(3.7rem,10.2vw,10.5rem)] font-black leading-[.82] tracking-[-.085em]'>
@@ -226,31 +246,31 @@ export function PortfolioPreviewPage() {
                 <>
                   CONSTRUYO
                   <br />
-                  <span className='relative inline-block text-[#d2fc55]'>SISTEMAS</span>
+                  <span className='relative inline-block text-[var(--portfolio-accent)]'>SISTEMAS</span>
                   <br />
-                  QUE AVANZAN<span className='text-[#ff5037]'>.</span>
+                  QUE AVANZAN<span className='text-[var(--portfolio-red)]'>.</span>
                 </>
               ) : (
                 <>
                   I BUILD
                   <br />
-                  <span className='relative inline-block text-[#d2fc55]'>SYSTEMS</span>
+                  <span className='relative inline-block text-[var(--portfolio-accent)]'>SYSTEMS</span>
                   <br />
-                  THAT MOVE<span className='text-[#ff5037]'>.</span>
+                  THAT MOVE<span className='text-[var(--portfolio-red)]'>.</span>
                 </>
               )}
             </h1>
-            <p className='mt-8 max-w-xl text-sm leading-7 text-[#b9b3a7] sm:text-base'>
+            <p className='mt-8 max-w-xl text-sm leading-7 text-[var(--portfolio-muted)] sm:text-base'>
               {isSpanish
                 ? 'Diseño y desarrollo soluciones backend, arquitecturas distribuidas e integraciones de IA para convertir problemas complejos en software útil y mantenible.'
                 : 'I design and build backend solutions, distributed architectures and AI integrations that turn complex problems into useful, maintainable software.'}
             </p>
             <div className='mt-8 flex flex-wrap items-center gap-5'>
-              <a href='#work' className='group inline-flex items-center gap-3 bg-[#d2fc55] px-5 py-3 font-mono text-[10px] font-bold uppercase tracking-[.12em] text-black transition-transform hover:-translate-y-1'>
+              <a href='#work' className='group inline-flex items-center gap-3 bg-[var(--portfolio-accent)] px-5 py-3 font-mono text-[10px] font-bold uppercase tracking-[.12em] text-[var(--portfolio-bg)] transition-transform hover:-translate-y-1'>
                 {isSpanish ? 'Explorar proyectos' : 'Explore selected work'}
                 <ArrowDown className='size-4 transition-transform group-hover:translate-y-1' />
               </a>
-              <a href='#contact' className='font-mono text-[10px] uppercase tracking-[.12em] text-[#fff0d3] underline decoration-[#ff5037] decoration-2 underline-offset-4 transition-colors hover:text-[#d2fc55]'>
+              <a href='#contact' className='font-mono text-[10px] uppercase tracking-[.12em] text-[var(--portfolio-fg)] underline decoration-[var(--portfolio-red)] decoration-2 underline-offset-4 transition-colors hover:text-[var(--portfolio-accent)]'>
                 {isSpanish ? 'Hablemos' : 'Let’s talk'}
               </a>
             </div>
@@ -258,27 +278,27 @@ export function PortfolioPreviewPage() {
 
           <div className='relative mx-auto aspect-square w-full max-w-[680px] overflow-hidden lg:ml-auto'>
             <div className='absolute inset-[8%] rounded-full border border-[#fff0d3]/10' />
-            <div className='absolute inset-[19%] rounded-full border border-dashed border-[#d2fc55]/20' />
-            <AsciiField />
-            <div className='absolute left-[8%] top-[16%] font-mono text-[9px] leading-5 tracking-[.14em] text-[#8c887e]'>
-              <span className='text-[#d2fc55]'>●</span> SYSTEM / 001
+            <div className='absolute inset-[19%] rounded-full border border-dashed border-[var(--portfolio-border)]' />
+            <AsciiField isDark={isDark} />
+            <div className='absolute left-[8%] top-[16%] font-mono text-[9px] leading-5 tracking-[.14em] text-[var(--portfolio-soft)]'>
+              <span className='text-[var(--portfolio-accent)]'>●</span> SYSTEM / 001
               <br />
               {isSpanish ? 'NODO ACTIVO' : 'NODE ACTIVE'}
             </div>
-            <div className='absolute bottom-[14%] right-[5%] font-mono text-[9px] tracking-[.14em] text-[#8c887e]'>
+            <div className='absolute bottom-[14%] right-[5%] font-mono text-[9px] tracking-[.14em] text-[var(--portfolio-soft)]'>
               0x7F · {isSpanish ? 'EN MOVIMIENTO' : 'IN MOTION'}
             </div>
           </div>
         </div>
 
-        <div className='mt-10 flex items-end justify-between border-t border-[#fff0d3]/20 pt-4 font-mono text-[9px] uppercase tracking-[.16em] text-[#8c887e]'>
+        <div className='mt-10 flex items-end justify-between border-t border-[var(--portfolio-border)] pt-4 font-mono text-[9px] uppercase tracking-[.16em] text-[var(--portfolio-soft)]'>
           <span>{isSpanish ? 'Bogotá, Colombia · Disponible para colaborar' : 'Bogotá, Colombia · Open to collaboration'}</span>
           <span className='hidden sm:inline'>SCROLL TO EXPLORE ↓</span>
           <span>01 / 04</span>
         </div>
       </section>
 
-      <div className='overflow-hidden border-y border-[#fff0d3]/15 py-4 text-[#d2fc55]'>
+      <div className='overflow-hidden border-y border-[var(--portfolio-border)] py-4 text-[var(--portfolio-accent)]'>
         <div className='preview-marquee flex w-max gap-8 whitespace-nowrap font-mono text-[11px] uppercase tracking-[.2em]'>
           {['first', 'second'].map((copy) => (
             <span key={copy} className='flex gap-8'>
@@ -289,43 +309,43 @@ export function PortfolioPreviewPage() {
       </div>
 
       <section id='work' className='mx-auto w-full max-w-[1600px] px-5 py-24 sm:px-9 lg:px-14 lg:py-36'>
-        <div className='mb-14 flex flex-col justify-between gap-6 border-b border-[#fff0d3]/20 pb-7 sm:flex-row sm:items-end'>
+        <div className='mb-14 flex flex-col justify-between gap-6 border-b border-[var(--portfolio-border)] pb-7 sm:flex-row sm:items-end'>
           <div>
-            <p className='mb-4 font-mono text-[10px] uppercase tracking-[.2em] text-[#d2fc55]'>01 / {isSpanish ? 'TRABAJO SELECCIONADO' : 'SELECTED WORK'}</p>
+            <p className='mb-4 font-mono text-[10px] uppercase tracking-[.2em] text-[var(--portfolio-accent)]'>01 / {isSpanish ? 'TRABAJO SELECCIONADO' : 'SELECTED WORK'}</p>
             <h2 className='text-5xl font-black tracking-[-.07em] sm:text-7xl'>{isSpanish ? 'Hecho para funcionar.' : 'Built to work.'}</h2>
           </div>
-          <Link to='/projects' className='group inline-flex items-center gap-3 font-mono text-[10px] uppercase tracking-[.12em] text-[#fff0d3] transition-colors hover:text-[#d2fc55]'>
+          <Link to='/projects' className='group inline-flex items-center gap-3 font-mono text-[10px] uppercase tracking-[.12em] text-[var(--portfolio-fg)] transition-colors hover:text-[var(--portfolio-accent)]'>
             {isSpanish ? 'Ver todos los proyectos' : 'View all projects'}
             <ArrowUpRight className='size-4 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1' />
           </Link>
         </div>
 
         {isLoading && featuredProjects.length === 0 ? (
-          <p className='font-mono text-xs text-[#8c887e]'>{isSpanish ? 'Cargando proyectos destacados…' : 'Loading featured projects…'}</p>
+          <p className='font-mono text-xs text-[var(--portfolio-soft)]'>{isSpanish ? 'Cargando proyectos destacados…' : 'Loading featured projects…'}</p>
         ) : featuredProjects.length > 0 ? (
           <div className='grid gap-5 md:grid-cols-2 xl:grid-cols-3'>
             {featuredProjects.map((project, index) => (
-              <article key={project.id} className='group flex min-w-0 flex-col border border-[#fff0d3]/15 bg-[#0c0c0b] transition-colors hover:border-[#d2fc55]/60'>
-                <Link to={`/projects/${project.id}`} className='block overflow-hidden border-b border-[#fff0d3]/15 bg-[#111]'>
+              <article key={project.id} className='group flex min-w-0 flex-col border border-[var(--portfolio-border)] bg-[var(--portfolio-surface)] transition-colors hover:border-[#d2fc55]/60'>
+                <Link to={`/projects/${project.id}`} className='block overflow-hidden border-b border-[var(--portfolio-border)] bg-[var(--portfolio-surface)]'>
                   {project.imageUrl ? (
                     <img src={project.imageUrl} alt={project.title} loading='lazy' className='aspect-[16/10] w-full object-cover opacity-80 transition duration-700 group-hover:scale-[1.035] group-hover:opacity-100' />
                   ) : (
-                    <div className='flex aspect-[16/10] items-center justify-center font-mono text-4xl text-[#d2fc55]/60'>[ {String(index + 1).padStart(2, '0')} ]</div>
+                    <div className='flex aspect-[16/10] items-center justify-center font-mono text-4xl text-[var(--portfolio-accent)]/60'>[ {String(index + 1).padStart(2, '0')} ]</div>
                   )}
                 </Link>
                 <div className='flex flex-1 flex-col p-5 sm:p-6'>
-                  <div className='mb-4 flex items-center justify-between font-mono text-[9px] uppercase tracking-[.16em] text-[#8c887e]'>
+                  <div className='mb-4 flex items-center justify-between font-mono text-[9px] uppercase tracking-[.16em] text-[var(--portfolio-soft)]'>
                     <span>PROJECT / {String(index + 1).padStart(2, '0')}</span>
                     <span>{project.category}</span>
                   </div>
                   <h3 className='mb-3 text-2xl font-bold tracking-[-.045em] sm:text-3xl'>{project.title}</h3>
-                  <p className='mb-6 flex-1 text-sm leading-6 text-[#aaa498]'>{getProjectDescription(project, language)}</p>
+                  <p className='mb-6 flex-1 text-sm leading-6 text-[var(--portfolio-muted)]'>{getProjectDescription(project, language)}</p>
                   <div className='mb-6 flex flex-wrap gap-2'>
                     {project.technologies.slice(0, 4).map(({ technology }) => (
-                      <span key={technology.name} className='border border-[#fff0d3]/15 px-2 py-1 font-mono text-[9px] text-[#d2fc55]'>{technology.name}</span>
+                      <span key={technology.name} className='border border-[var(--portfolio-border)] px-2 py-1 font-mono text-[9px] text-[var(--portfolio-accent)]'>{technology.name}</span>
                     ))}
                   </div>
-                  <Link to={`/projects/${project.id}`} className='inline-flex items-center gap-2 border-t border-[#fff0d3]/15 pt-4 font-mono text-[10px] uppercase tracking-[.12em] transition-colors hover:text-[#d2fc55]'>
+                  <Link to={`/projects/${project.id}`} className='inline-flex items-center gap-2 border-t border-[var(--portfolio-border)] pt-4 font-mono text-[10px] uppercase tracking-[.12em] transition-colors hover:text-[var(--portfolio-accent)]'>
                     {isSpanish ? 'Ver caso de estudio' : 'Read case study'} <ArrowUpRight className='size-4' />
                   </Link>
                 </div>
@@ -333,50 +353,50 @@ export function PortfolioPreviewPage() {
             ))}
           </div>
         ) : (
-          <div className='border border-dashed border-[#fff0d3]/20 px-6 py-12 text-center'>
-            <p className='font-mono text-xs text-[#aaa498]'>
+          <div className='border border-dashed border-[var(--portfolio-border)] px-6 py-12 text-center'>
+            <p className='font-mono text-xs text-[var(--portfolio-muted)]'>
               {isSpanish ? 'No hay proyectos destacados publicados en este momento.' : 'No featured projects are published right now.'}
             </p>
-            <Link to='/projects' className='mt-4 inline-flex items-center gap-2 font-mono text-[10px] uppercase text-[#d2fc55]'>
+            <Link to='/projects' className='mt-4 inline-flex items-center gap-2 font-mono text-[10px] uppercase text-[var(--portfolio-accent)]'>
               {isSpanish ? 'Explorar catálogo' : 'Explore project archive'} <ArrowUpRight className='size-4' />
             </Link>
           </div>
         )}
       </section>
 
-      <section id='engineering' className='border-y border-[#fff0d3]/15 bg-[#0b0b0a]'>
+      <section id='engineering' className='border-y border-[var(--portfolio-border)] bg-[var(--portfolio-surface)]'>
         <div className='mx-auto grid w-full max-w-[1600px] gap-14 px-5 py-24 sm:px-9 lg:grid-cols-[.8fr_1.2fr] lg:px-14 lg:py-32'>
           <div>
-            <p className='mb-4 font-mono text-[10px] uppercase tracking-[.2em] text-[#d2fc55]'>02 / ENGINEERING</p>
+            <p className='mb-4 font-mono text-[10px] uppercase tracking-[.2em] text-[var(--portfolio-accent)]'>02 / ENGINEERING</p>
             <h2 className='max-w-xl text-5xl font-black leading-[.9] tracking-[-.07em] sm:text-7xl'>
-              {isSpanish ? <>Menos ruido.<br /><span className='text-[#d2fc55]'>Más sistema.</span></> : <>Less noise.<br /><span className='text-[#d2fc55]'>More system.</span></>}
+              {isSpanish ? <>Menos ruido.<br /><span className='text-[var(--portfolio-accent)]'>Más sistema.</span></> : <>Less noise.<br /><span className='text-[var(--portfolio-accent)]'>More system.</span></>}
             </h2>
-            <p className='mt-7 max-w-md text-sm leading-7 text-[#aaa498]'>
+            <p className='mt-7 max-w-md text-sm leading-7 text-[var(--portfolio-muted)]'>
               {isSpanish
                 ? 'Me enfoco en entender el problema, definir límites claros y construir soluciones que puedan evolucionar sin perder mantenibilidad.'
                 : 'I focus on understanding the problem, defining clear boundaries and building solutions that can evolve without losing maintainability.'}
             </p>
-            <div className='mt-8 border-l-2 border-[#ff5037] pl-4'>
-              <p className='font-mono text-[9px] uppercase tracking-[.16em] text-[#8c887e]'>{isSpanish ? 'EXPERIENCIA PROFESIONAL' : 'PROFESSIONAL EXPERIENCE'}</p>
+            <div className='mt-8 border-l-2 border-[var(--portfolio-red)] pl-4'>
+              <p className='font-mono text-[9px] uppercase tracking-[.16em] text-[var(--portfolio-soft)]'>{isSpanish ? 'EXPERIENCIA PROFESIONAL' : 'PROFESSIONAL EXPERIENCE'}</p>
               <p className='mt-2 text-lg font-semibold'>{experience?.title ?? (isSpanish ? 'Backend & arquitectura' : 'Backend & architecture')}</p>
-              <p className='mt-1 text-xs text-[#aaa498]'>{experience?.company}</p>
-              <p className='mt-1 font-mono text-[9px] text-[#d2fc55]'>{experience?.period}</p>
-              {experience?.highlights?.[0] && <p className='mt-4 max-w-lg text-xs leading-6 text-[#aaa498]'>{experience.highlights[0]}</p>}
+              <p className='mt-1 text-xs text-[var(--portfolio-muted)]'>{experience?.company}</p>
+              <p className='mt-1 font-mono text-[9px] text-[var(--portfolio-accent)]'>{experience?.period}</p>
+              {experience?.highlights?.[0] && <p className='mt-4 max-w-lg text-xs leading-6 text-[var(--portfolio-muted)]'>{experience.highlights[0]}</p>}
             </div>
           </div>
 
           <div className='space-y-10'>
             {skillGroups.slice(0, 4).map((group, index) => (
-              <div key={group.title} className='grid gap-3 border-b border-[#fff0d3]/15 pb-7 sm:grid-cols-[.65fr_1.35fr] sm:gap-8'>
-                <p className='font-mono text-[10px] uppercase tracking-[.14em] text-[#8c887e]'>0{index + 1} / {group.title}</p>
+              <div key={group.title} className='grid gap-3 border-b border-[var(--portfolio-border)] pb-7 sm:grid-cols-[.65fr_1.35fr] sm:gap-8'>
+                <p className='font-mono text-[10px] uppercase tracking-[.14em] text-[var(--portfolio-soft)]'>0{index + 1} / {group.title}</p>
                 <div className='flex flex-wrap gap-x-4 gap-y-3'>
                   {group.items.slice(0, 8).map((skill) => (
-                    <span key={skill} className='text-sm text-[#fff0d3] transition-colors hover:text-[#d2fc55]'>{skill}</span>
+                    <span key={skill} className='text-sm text-[var(--portfolio-fg)] transition-colors hover:text-[var(--portfolio-accent)]'>{skill}</span>
                   ))}
                 </div>
               </div>
             ))}
-            <Link to='/stats' className='inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[.12em] text-[#d2fc55] hover:text-white'>
+            <Link to='/stats' className='inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[.12em] text-[var(--portfolio-accent)] hover:text-white'>
               {isSpanish ? 'Ver actividad técnica' : 'View technical activity'} <ArrowUpRight className='size-4' />
             </Link>
           </div>
@@ -384,32 +404,32 @@ export function PortfolioPreviewPage() {
       </section>
 
       <section id='contact' className='mx-auto w-full max-w-[1600px] px-5 py-24 sm:px-9 lg:px-14 lg:py-36'>
-        <p className='mb-5 font-mono text-[10px] uppercase tracking-[.2em] text-[#d2fc55]'>03 / CONTACT</p>
-        <div className='grid gap-10 border-b border-[#fff0d3]/20 pb-12 lg:grid-cols-[1fr_auto] lg:items-end'>
+        <p className='mb-5 font-mono text-[10px] uppercase tracking-[.2em] text-[var(--portfolio-accent)]'>03 / CONTACT</p>
+        <div className='grid gap-10 border-b border-[var(--portfolio-border)] pb-12 lg:grid-cols-[1fr_auto] lg:items-end'>
           <h2 className='max-w-5xl text-[clamp(3.4rem,9vw,9rem)] font-black leading-[.84] tracking-[-.085em]'>
-            {isSpanish ? <>¿QUÉ PODEMOS<br /><span className='text-[#d2fc55]'>CONSTRUIR?</span></> : <>WHAT CAN WE<br /><span className='text-[#d2fc55]'>BUILD NEXT?</span></>}
+            {isSpanish ? <>¿QUÉ PODEMOS<br /><span className='text-[var(--portfolio-accent)]'>CONSTRUIR?</span></> : <>WHAT CAN WE<br /><span className='text-[var(--portfolio-accent)]'>BUILD NEXT?</span></>}
           </h2>
-          <a href='mailto:albarrajuan5@gmail.com' className='inline-flex items-center gap-3 bg-[#d2fc55] px-6 py-4 font-mono text-xs font-bold uppercase tracking-[.12em] text-black transition-transform hover:-translate-y-1'>
+          <a href='mailto:albarrajuan5@gmail.com' className='inline-flex items-center gap-3 bg-[var(--portfolio-accent)] px-6 py-4 font-mono text-xs font-bold uppercase tracking-[.12em] text-[var(--portfolio-bg)] transition-transform hover:-translate-y-1'>
             {isSpanish ? 'Escríbeme' : 'Email me'} <ArrowUpRight className='size-5' />
           </a>
         </div>
         <div className='flex flex-col justify-between gap-7 pt-7 sm:flex-row sm:items-center'>
-          <p className='max-w-md text-sm leading-6 text-[#aaa498]'>
+          <p className='max-w-md text-sm leading-6 text-[var(--portfolio-muted)]'>
             {isSpanish ? 'Abierto a conversaciones sobre desarrollo backend, arquitectura de software e integración de IA.' : 'Open to conversations about backend development, software architecture and AI integrations.'}
           </p>
           <div className='flex flex-wrap gap-5 font-mono text-[10px] uppercase tracking-[.12em]'>
-            <a href='https://github.com/Albarracin-sg' target='_blank' rel='noreferrer' className='inline-flex items-center gap-2 hover:text-[#d2fc55]'><Github className='size-4' /> GitHub</a>
-            <a href='https://www.linkedin.com/in/juan-camilo-albarracin/' target='_blank' rel='noreferrer' className='inline-flex items-center gap-2 hover:text-[#d2fc55]'><Linkedin className='size-4' /> LinkedIn</a>
-            <a href='mailto:albarrajuan5@gmail.com' className='inline-flex items-center gap-2 hover:text-[#d2fc55]'><Mail className='size-4' /> Email</a>
+            <a href='https://github.com/Albarracin-sg' target='_blank' rel='noreferrer' className='inline-flex items-center gap-2 hover:text-[var(--portfolio-accent)]'><Github className='size-4' /> GitHub</a>
+            <a href='https://www.linkedin.com/in/juan-camilo-albarracin/' target='_blank' rel='noreferrer' className='inline-flex items-center gap-2 hover:text-[var(--portfolio-accent)]'><Linkedin className='size-4' /> LinkedIn</a>
+            <a href='mailto:albarrajuan5@gmail.com' className='inline-flex items-center gap-2 hover:text-[var(--portfolio-accent)]'><Mail className='size-4' /> Email</a>
           </div>
         </div>
       </section>
 
-      <footer className='border-t border-[#fff0d3]/15 px-5 py-6 font-mono text-[9px] uppercase tracking-[.14em] text-[#8c887e] sm:px-9 lg:px-14'>
+      <footer className='border-t border-[var(--portfolio-border)] px-5 py-6 font-mono text-[9px] uppercase tracking-[.14em] text-[var(--portfolio-soft)] sm:px-9 lg:px-14'>
         <div className='mx-auto flex w-full max-w-[1600px] flex-col justify-between gap-3 sm:flex-row'>
           <span>JUAN CAMILO ALBARRACÍN © {new Date().getFullYear()}</span>
           <span>{isSpanish ? 'Diseñado para explorar, construido para funcionar.' : 'Designed to explore. Built to work.'}</span>
-          <a href='#top' className='text-[#d2fc55] hover:text-white'>BACK TO TOP ↑</a>
+          <a href='#top' className='text-[var(--portfolio-accent)] hover:text-white'>BACK TO TOP ↑</a>
         </div>
       </footer>
     </main>
