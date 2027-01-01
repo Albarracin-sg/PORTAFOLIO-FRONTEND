@@ -136,7 +136,7 @@ function AsciiField({ isDark }: { isDark: boolean }) {
       canvas.removeEventListener('pointerleave', handlePointerLeave);
       motionPreference.removeEventListener('change', handleMotionChange);
     };
-  }, []);
+  }, [isDark]);
 
   return <canvas ref={canvasRef} className='absolute inset-0 h-full w-full' role='img' aria-label='Interactive ASCII rotating system illustration' />;
 }
@@ -181,8 +181,10 @@ export function PortfolioPreviewPage() {
   };
 
   return (
+    <>
+    <a href='#main-content' className='sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:bg-[var(--portfolio-accent)] focus:px-4 focus:py-2 focus:text-[var(--portfolio-bg)]'>Skip to content</a>
     <main
-      id='top'
+      id='main-content'
       data-portfolio-theme={isDark ? 'dark' : 'light'}
       style={{
         '--portfolio-bg': isDark ? '#050505' : '#f7f6f0',
@@ -212,7 +214,7 @@ export function PortfolioPreviewPage() {
         }
       `}</style>
 
-      <header className='relative z-20 mx-auto flex w-full max-w-[1600px] items-center justify-between px-5 py-6 sm:px-9 lg:px-14'>
+      <header id='top' className='relative z-20 mx-auto flex w-full max-w-[1600px] items-center justify-between px-5 py-6 sm:px-9 lg:px-14'>
         <a href='#top' className='font-mono text-xs font-bold tracking-[.18em] text-[var(--portfolio-fg)]'>
           JCA<span className='ml-2 text-[var(--portfolio-accent)]'>/ 27</span>
         </a>
@@ -229,7 +231,7 @@ export function PortfolioPreviewPage() {
           <button type='button' onClick={toggleLanguage} className='font-mono text-[10px] tracking-[.16em] text-[var(--portfolio-accent)] transition-opacity hover:opacity-70' aria-label={isSpanish ? 'Switch to English' : 'Cambiar a español'}>
             {isSpanish ? 'ES / EN' : 'EN / ES'}
           </button>
-          <a href={cvPdf} download='JUAN_ALBARRACIN_CV.pdf' className='hidden border border-[var(--portfolio-border)] px-4 py-2 font-mono text-[10px] uppercase tracking-[.14em] transition-colors hover:border-[#d2fc55] hover:text-[var(--portfolio-accent)] sm:inline-flex'>
+          <a href={cvPdf} download='JUAN_ALBARRACIN_CV.pdf' className='hidden border border-[var(--portfolio-border)] px-4 py-2 font-mono text-[10px] uppercase tracking-[.14em] transition-colors hover:border-[var(--portfolio-accent)] hover:text-[var(--portfolio-accent)] sm:inline-flex'>
             {isSpanish ? 'Descargar CV' : 'Download CV'}
           </a>
         </div>
@@ -277,7 +279,7 @@ export function PortfolioPreviewPage() {
           </div>
 
           <div className='relative mx-auto aspect-square w-full max-w-[680px] overflow-hidden lg:ml-auto'>
-            <div className='absolute inset-[8%] rounded-full border border-[#fff0d3]/10' />
+            <div className='absolute inset-[8%] rounded-full border border-[var(--portfolio-border)]' />
             <div className='absolute inset-[19%] rounded-full border border-dashed border-[var(--portfolio-border)]' />
             <AsciiField isDark={isDark} />
             <div className='absolute left-[8%] top-[16%] font-mono text-[9px] leading-5 tracking-[.14em] text-[var(--portfolio-soft)]'>
@@ -325,7 +327,7 @@ export function PortfolioPreviewPage() {
         ) : featuredProjects.length > 0 ? (
           <div className='grid gap-5 md:grid-cols-2 xl:grid-cols-3'>
             {featuredProjects.map((project, index) => (
-              <article key={project.id} className='group flex min-w-0 flex-col border border-[var(--portfolio-border)] bg-[var(--portfolio-surface)] transition-colors hover:border-[#d2fc55]/60'>
+              <article key={project.id} className='group flex min-w-0 flex-col border border-[var(--portfolio-border)] bg-[var(--portfolio-surface)] transition-colors hover:border-[var(--portfolio-accent)]'>
                 <Link to={`/projects/${project.id}`} className='block overflow-hidden border-b border-[var(--portfolio-border)] bg-[var(--portfolio-surface)]'>
                   {project.imageUrl ? (
                     <img src={project.imageUrl} alt={project.title} loading='lazy' className='aspect-[16/10] w-full object-cover opacity-80 transition duration-700 group-hover:scale-[1.035] group-hover:opacity-100' />
@@ -433,5 +435,6 @@ export function PortfolioPreviewPage() {
         </div>
       </footer>
     </main>
+    </>
   );
 }
