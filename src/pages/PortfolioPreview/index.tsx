@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef } from 'react';
 import { ArrowDown, ArrowUpRight, Github, Linkedin, Mail } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { fetchPublicProjects, type PublicProject } from '@/shared/api/public';
 import { useLocalStorageSWR } from '@/shared/hooks/useLocalStorageSWR';
 import cvPdf from '@/assets/cv/JUAN_ALBARRACIN_CV.pdf';
@@ -136,7 +136,7 @@ function AsciiField() {
     };
   }, []);
 
-  return <canvas ref={canvasRef} className='absolute inset-0 h-full w-full' aria-hidden='true' />;
+  return <canvas ref={canvasRef} className='absolute inset-0 h-full w-full' role='img' aria-label='Interactive ASCII rotating system illustration' />;
 }
 
 function getProjectDescription(project: PublicProject, language: string) {
@@ -280,8 +280,8 @@ export function PortfolioPreviewPage() {
 
       <div className='overflow-hidden border-y border-[#fff0d3]/15 py-4 text-[#d2fc55]'>
         <div className='preview-marquee flex w-max gap-8 whitespace-nowrap font-mono text-[11px] uppercase tracking-[.2em]'>
-          {Array.from({ length: 2 }).map((_, index) => (
-            <span key={index} className='flex gap-8'>
+          {['first', 'second'].map((copy) => (
+            <span key={copy} className='flex gap-8'>
               <span>NESTJS</span><span>✳</span><span>TYPESCRIPT</span><span>✳</span><span>POSTGRESQL</span><span>✳</span><span>DDD / CQRS</span><span>✳</span><span>MICROSERVICES</span><span>✳</span><span>AI INTEGRATIONS</span><span>✳</span><span>DOCKER</span><span>✳</span>
             </span>
           ))}
