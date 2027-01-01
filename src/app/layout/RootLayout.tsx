@@ -43,7 +43,7 @@ export function RootLayout() {
   const isChatbot = pathname === '/chatbot';
 
   return (
-    <div className="min-h-screen bg-background dark:bg-zinc-950 relative text-foreground flex flex-col">
+    <div data-edition={pathname === '/' || undefined} className="min-h-screen bg-background dark:bg-zinc-950 relative text-foreground flex flex-col">
       {/* Skip link for keyboard users */}
       <a
         href="#main-content"
@@ -51,7 +51,7 @@ export function RootLayout() {
       >
         Saltar al contenido principal
       </a>
-      <DynamicBackground />
+      {pathname !== '/' && <DynamicBackground />}
       <Navbar
         currentPage={currentPage}
         onPageChange={onPageChange}
