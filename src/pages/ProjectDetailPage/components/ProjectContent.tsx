@@ -1,7 +1,10 @@
+import { useState, useEffect } from 'react';
 import { Globe, Target, CheckCircle2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { PublicProject } from '@/shared/api/public';
+import { fetchDiagramsByProject, type Diagram } from '@/shared/api/diagrams';
 import { DetailSection } from './DetailSection';
+import DiagramViewer from '@/components/DiagramViewer';
 
 interface ProjectContentProps {
   project: PublicProject;
@@ -10,13 +13,22 @@ interface ProjectContentProps {
 
 export function ProjectContent({ project, getLocalizedValue }: ProjectContentProps) {
   const { t, i18n } = useTranslation();
+  const [diagrams, setDiagrams] = useState<Diagram[]>([]);
+
+  useEffect(() => {
+    if (project.id) {
+      fetchDiagramsByProject(project.id)
+        .then(setDiagrams)
+        .catch(() => {});
+    }
+  }, [project.id]);
 
   return (
-    <div className="lg:col-span-8 space-y-10">
-      <div className="group relative">
-        <div className="absolute -inset-1 bg-gradient-to-r from-violet-600 to-blue-600 rounded-[32px] blur-2xl opacity-10 dark:opacity-15 group-hover:opacity-20 transition duration-700" />
+    <div className="lg:col-span-8 space-y-10 w-full max-w-full overflow-hidden">
+      <div className="group relative w-full">
+        <div className="absolute inset-0 sm:-inset-1 bg-gradient-to-r from-violet-600 to-blue-600 rounded-2xl sm:rounded-[32px] blur-2xl opacity-10 dark:opacity-15 group-hover:opacity-20 transition duration-700" />
 
-        <div className="relative aspect-video rounded-[32px] overflow-hidden border border-zinc-200 dark:border-white/10 shadow-2xl shadow-zinc-200/50 dark:shadow-black/40 bg-zinc-100 dark:bg-zinc-900">
+        <div className="relative w-full aspect-video rounded-2xl sm:rounded-[32px] overflow-hidden border border-zinc-200 dark:border-white/10 shadow-2xl shadow-zinc-200/50 dark:shadow-black/40 bg-zinc-100 dark:bg-zinc-900">
           <img
             src={project.imageUrl}
             alt={project.title}
@@ -50,6 +62,24 @@ export function ProjectContent({ project, getLocalizedValue }: ProjectContentPro
           {project.solution[i18n.language] || project.solution['es']}
         </DetailSection>
       </div>
+
+      {/* Interactive Architecture Diagrams */}
+      {diagrams.length > 0 && (
+        <div className="space-y-6">
+          <h3 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+            {t('projects.detail.architecture', 'Architecture')}
+          </h3>
+          {diagrams.map((diagram) => (
+            <DiagramViewer
+              key={diagram.id}
+              title={diagram.title}
+              description={diagram.description}
+              source={diagram.source}
+              locale={i18n.language || 'es'}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

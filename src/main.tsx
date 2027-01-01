@@ -8,7 +8,9 @@ import { EditModeProvider } from '@/features/admin/EditModeProvider';
 import App from './App';
 import './styles/index.css';
 
-createRoot(document.getElementById('root')!).render(
+const rootElement = document.getElementById('root');
+
+createRoot(rootElement!).render(
   <BrowserRouter>
     <ThemeProvider>
       <LanguageProvider>

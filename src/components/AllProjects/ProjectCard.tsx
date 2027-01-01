@@ -29,7 +29,7 @@ export function ProjectCard({
 
   return (
     <Card
-      className={`group overflow-hidden border-zinc-200 bg-white/85 transition-all duration-300 hover:border-violet-400/30 hover:bg-white dark:border-white/[0.07] dark:bg-white/[0.025] dark:hover:bg-white/[0.04] ${
+      className={`group overflow-hidden border-zinc-200 bg-white/85 transition-all duration-300 hover:border-violet-400/30 hover:bg-white dark:border-white/10 dark:bg-zinc-950/75 dark:hover:border-violet-400/20 dark:hover:bg-zinc-900/40 dark:hover:shadow-lg dark:hover:shadow-violet-500/10 ${
         isListView ? "flex flex-col lg:flex-row" : ""
       }`}
     >
@@ -58,6 +58,11 @@ export function ProjectCard({
         )}
         <div className="absolute right-3 top-3">
           <Badge className={getStatusColor(effectiveStatus)}>{getStatusLabel(effectiveStatus)}</Badge>
+          {project.kind === "PRIVATE" && (
+            <Badge className="ml-2 bg-amber-500/15 text-amber-700 dark:text-amber-300">
+              {t("projects.private.badge")}
+            </Badge>
+          )}
         </div>
       </div>
 
@@ -103,7 +108,9 @@ export function ProjectCard({
 
             <div className="h-24 sm:h-20 overflow-hidden">
               <p className="line-clamp-4 sm:line-clamp-3 text-sm leading-6 text-zinc-600 dark:text-zinc-400">
-                {typeof project.description === 'object' 
+                {project.kind === 'PRIVATE'
+                  ? t('projects.private.description')
+                  : typeof project.description === 'object'
                   ? (project.description[i18n.language] || project.description['es'] || '')
                   : project.description}
               </p>
@@ -111,7 +118,7 @@ export function ProjectCard({
           </CardHeader>
         </div>
 
-        <div className={`${isListView ? "mt-6 lg:mt-0 lg:w-64 lg:border-l lg:border-zinc-200 lg:pl-6 dark:lg:border-white/[0.07]" : "mt-4"}`}>
+        <div className={`${isListView ? "mt-6 lg:mt-0 lg:w-64 lg:border-l lg:border-zinc-200 lg:pl-6 dark:lg:border-white/10" : "mt-4"}`}>
           <CardContent className="space-y-4 p-0">
             {!isListView && (
               <div className="flex items-center gap-x-1 text-xs text-zinc-600 dark:text-zinc-400">
@@ -142,7 +149,7 @@ export function ProjectCard({
               </Button>
               
               <div className={`flex items-center gap-2 ${isListView ? "w-full lg:w-auto" : ""}`}>
-                <Button
+                {project.github && <Button
                   size="sm"
                   variant="outline"
                   className="size-9 p-0 border-zinc-200 text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900 dark:border-white/10 dark:text-zinc-400 dark:hover:bg-white/5 dark:hover:text-white"
@@ -150,7 +157,7 @@ export function ProjectCard({
                   title={t("projects.actions.github")}
                 >
                   <Github className="size-4.5" />
-                </Button>
+                </Button>}
                 
                 {project.liveDemo && (
                   <Button

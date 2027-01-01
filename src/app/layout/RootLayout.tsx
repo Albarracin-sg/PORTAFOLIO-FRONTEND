@@ -9,10 +9,11 @@ import { useTheme } from '@/features/theme';
 
 function getCurrentPage(pathname: string, hash: string): string {
   if (pathname === '/stats') return 'stats';
-  if (pathname === '/projects') return 'all-projects';
+  if (pathname.startsWith('/projects')) return 'projects';
+  if (pathname.startsWith('/blog')) return 'blog';
   if (pathname === '/') {
-    const h = hash.replace('#', '');
-    return h && ['home', 'about', 'projects', 'contact'].includes(h) ? h : 'home';
+    const section = hash.replace('#', '');
+    return section && ['home', 'about', 'projects', 'contact'].includes(section) ? section : 'home';
   }
   return 'home';
 }
@@ -26,15 +27,17 @@ export function RootLayout() {
   const currentPage = getCurrentPage(pathname, hash);
 
   const onPageChange = (page: string) => {
-    if (page === 'stats') {
-      navigate('/stats');
-      return;
-    }
-    if (page === 'projects' || page === 'all-projects') {
-      if (pathname !== '/') navigate('/projects');
-      return;
-    }
-    navigate('/');
+    const destinations: Record<string, string> = {
+      home: '/',
+      about: '/#about',
+      projects: '/#projects',
+      'all-projects': '/projects',
+      blog: '/blog',
+      stats: '/stats',
+      contact: '/#contact',
+    };
+
+    navigate(destinations[page] ?? '/');
   };
 
   const isChatbot = pathname === '/chatbot';
@@ -67,7 +70,13 @@ export function RootLayout() {
         onPageChange={onPageChange}
       />
       {!isChatbot && <FloatingContactButton />}
-      <Toaster />
+      <Toaster
+        toastOptions={{
+          classNames: {
+            toast: '!bg-white !text-zinc-900 !border-zinc-200 !shadow-xl',
+          },
+        }}
+      />
     </div>
   );
 }

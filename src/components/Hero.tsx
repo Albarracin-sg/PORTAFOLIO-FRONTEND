@@ -1,4 +1,4 @@
-import { ArrowRight, Mail, Download } from "lucide-react";
+import { ArrowRight, Mail, Download, ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { EditableImage } from "@/features/admin/InlineEdit";
 import { useSectionEditor } from "@/features/admin/hooks/useSectionEditor";
@@ -7,10 +7,10 @@ import { useEditMode } from "@/features/admin/EditModeProvider";
 import { uploadMedia } from "@/features/admin/api/media";
 import { useTheme } from "@/features/theme";
 import { useTranslation } from "react-i18next";
+import { SkillBubble } from "./SkillBubble";
+import { SpotifyNowPlayingCard } from "./SpotifyNowPlayingCard";
 import logoImg from "@/assets/logo.webp";
 import cvPdf from "@/assets/cv/JUAN_ALBARRACIN_CV.pdf";
-import { SpotifyNowPlayingCard } from "./SpotifyNowPlayingCard";
-import { SkillBubble } from "./SkillBubble";
 
 interface HeroProps {
   scrollY?: number;
@@ -41,25 +41,31 @@ export default function Hero({ section }: HeroProps) {
   };
 
   return (
-    <section className="min-h-screen flex items-center justify-center px-4 pt-48 pb-20 sm:px-6 sm:pt-28 lg:px-8 lg:pt-32 lg:pb-16 relative">
-      <div className="max-w-7xl mx-auto w-full relative z-10">
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
+    <section className="relative flex h-[100dvh] flex-col overflow-hidden px-4 pt-48 pb-20 sm:px-6 sm:pt-28 lg:px-8 lg:pt-32 lg:pb-16">
+      <div className="max-w-7xl mx-auto w-full relative z-10 flex min-h-0 flex-1 items-center pb-14">
+        <div className="grid gap-6 sm:gap-8 lg:grid-cols-2 lg:gap-12 items-center w-full">
           {/* Content */}
-          <div className="space-y-6 sm:space-y-8 text-center lg:text-left">
-            <div className="max-w-3xl mx-auto lg:mx-0 space-y-4 sm:space-y-5">
+          <div className="contents lg:block lg:space-y-8 lg:text-left">
+            <div className="order-1 max-w-3xl mx-auto space-y-4 sm:space-y-5 text-center lg:mx-0 lg:text-left">
               <h1 className="text-3xl font-semibold leading-tight tracking-tight text-zinc-900 dark:text-white sm:text-5xl lg:text-6xl break-words">
                 {t('hero.greeting')}
               </h1>
-              <div className="max-w-full text-xl font-semibold leading-tight tracking-tight text-violet-600 dark:text-violet-400 sm:text-3xl lg:text-4xl break-words">
-                {t('hero.role')}
-              </div>
-              <p className="max-w-3xl text-sm leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-base break-words">
-                {t('hero.subtitle')}
+              <p className="max-w-2xl text-lg font-medium leading-snug text-violet-600 dark:text-violet-400 sm:text-2xl lg:text-3xl break-words">
+                {t('hero.tagline')}
               </p>
             </div>
 
-            {/* CTA Buttons - Navbar Mobile Menu Aesthetic */}
-            <div className="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
+            <blockquote className="order-3 max-w-2xl text-center lg:text-left">
+              <p className="text-sm leading-relaxed text-zinc-500 dark:text-zinc-500 sm:text-base italic break-words">
+                {t('hero.quote')}
+              </p>
+              <footer className="mt-1.5 text-xs text-zinc-400 dark:text-zinc-600 sm:text-sm not-italic">
+                — {t('hero.quoteAuthor')}
+              </footer>
+            </blockquote>
+
+            {/* CTA Buttons */}
+            <div className="order-4 flex flex-wrap gap-2 sm:gap-3 justify-center lg:justify-start">
               <button
                 onClick={() => {
                   const element = document.getElementById("projects");
@@ -70,10 +76,10 @@ export default function Hero({ section }: HeroProps) {
                     });
                   }
                 }}
-                className="group flex items-center justify-center gap-3 rounded-2xl px-6 py-3.5 text-sm font-medium transition-all duration-300 bg-violet-600 text-white shadow-lg shadow-violet-500/20 hover:bg-violet-700 hover:scale-105 active:scale-95 dark:bg-violet-500 dark:hover:bg-violet-600"
+                className="group flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-all duration-300 bg-violet-600 text-white shadow-lg shadow-violet-500/20 hover:bg-violet-700 hover:scale-105 active:scale-95 dark:bg-violet-500 dark:hover:bg-violet-600"
               >
                 {t('hero.viewProjects')}
-                <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+                <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-1" />
               </button>
 
               <button
@@ -86,53 +92,30 @@ export default function Hero({ section }: HeroProps) {
                     });
                   }
                 }}
-                className="flex items-center justify-center gap-3 rounded-2xl px-6 py-3.5 text-sm font-medium transition-all duration-300 border border-zinc-200 bg-white text-zinc-700 shadow-sm hover:bg-white hover:border-violet-300 hover:text-violet-600 hover:scale-105 active:scale-95 dark:border-white/10 dark:bg-white/[0.04] dark:text-white/80 dark:hover:bg-white/[0.08] dark:hover:border-violet-500/30 dark:hover:text-violet-400"
+                className="flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-all duration-300 border border-zinc-200 bg-white text-zinc-700 shadow-sm hover:bg-white hover:border-violet-300 hover:text-violet-600 hover:scale-105 active:scale-95 dark:border-white/10 dark:bg-white/[0.04] dark:text-white/80 dark:hover:bg-white/[0.08] dark:hover:border-violet-500/30 dark:hover:text-violet-400"
               >
-                <Mail className="size-4" />
+                <Mail className="size-3.5" />
                 {t('hero.contactMe')}
               </button>
 
               <a
                 href={cvPdf}
                 download="JUAN_ALBARRACIN_CV.pdf"
-                className="flex sm:hidden items-center justify-center gap-3 rounded-2xl px-6 py-3.5 text-sm font-medium transition-all duration-300 border border-violet-200 bg-violet-50 text-violet-700 shadow-sm hover:bg-violet-100 hover:border-violet-300 hover:scale-105 active:scale-95 dark:border-violet-500/20 dark:bg-violet-500/10 dark:text-violet-300 dark:hover:bg-violet-500/20"
+                className="flex sm:hidden items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-all duration-300 border border-violet-200 bg-violet-50 text-violet-700 shadow-sm hover:bg-violet-100 hover:border-violet-300 hover:scale-105 active:scale-95 dark:border-violet-500/20 dark:bg-violet-500/10 dark:text-violet-300 dark:hover:bg-violet-500/20"
               >
-                <Download className="size-4" />
+                <Download className="size-3.5" />
                 {t('nav.downloadCV')}
               </a>
             </div>
 
-            {/* Quick Stats */}
-            <div className="grid grid-cols-3 gap-2 sm:gap-8 pt-8 border-t border-border dark:border-zinc-700">
-              <div className="text-center">
-                <div className="font-display text-xl sm:text-2xl mb-1 font-semibold text-violet-700 dark:text-violet-400">
-                  1+
-                </div>
-                <div className="text-[10px] sm:text-sm text-muted-foreground dark:text-zinc-400 leading-tight">
-                  {t('hero.yearsExperience')}
-                </div>
-              </div>
-              <div className="text-center">
-                <div className="font-display text-xl sm:text-2xl mb-1 font-semibold text-violet-700 dark:text-violet-400">
-                  10+
-                </div>
-                <div className="text-[10px] sm:text-sm text-muted-foreground dark:text-zinc-400 leading-tight">
-                  {t('hero.projectsCompleted')}
-                </div>
-              </div>
-              <div className="text-center">
-                <div className="font-display text-xl sm:text-2xl mb-1 font-semibold text-violet-700 dark:text-violet-400">
-                  30+
-                </div>
-                <div className="text-[10px] sm:text-sm text-muted-foreground dark:text-zinc-400 leading-tight">
-                  {t('hero.technologies')}
-                </div>
-              </div>
+            {/* Spotify Now Playing — desktop only */}
+            <div className="order-5 hidden sm:block mx-auto w-full max-w-sm lg:mx-0">
+              <SpotifyNowPlayingCard />
             </div>
           </div>
 
-          {/* Profile Image — centered on mobile, right-aligned on desktop */}
-          <div className="flex flex-col items-center lg:items-end mt-8 lg:mt-0">
+          {/* Profile Image */}
+          <div className="order-2 relative mt-0 flex flex-col items-center lg:order-none lg:items-end lg:mt-0">
             <div className="relative w-full max-w-[280px] sm:max-w-xs lg:max-w-none px-2 sm:px-4 lg:p-0">
               {canEditImages && (
                 <div className="absolute top-0 right-3 z-20 flex gap-2">
@@ -161,7 +144,6 @@ export default function Hero({ section }: HeroProps) {
                 tabIndex={0}
                 aria-label={t('hero.imageInteraction', { defaultValue: 'Toggle image hover effect' })}
               >
-                {/* Logo Image with smooth scale on hover */}
                 <div
                   className={`transition-all duration-700 transform ${
                     isImageHovered ? "scale-[1.05]" : "scale-100"
@@ -175,11 +157,11 @@ export default function Hero({ section }: HeroProps) {
                   />
                 </div>
 
-                {/* Skill Bubbles */}
+                {/* Skill Bubbles — appear on hover */}
                 <SkillBubble
                   name="React"
                   size="md"
-                  className={`absolute -right-2 top-2 sm:right-4 sm:top-10 z-10 pointer-events-none transition-all duration-500 transform scale-75 lg:scale-100 ${
+                  className={`absolute right-0 top-2 sm:right-4 sm:top-10 z-10 pointer-events-none transition-all duration-500 transform scale-75 lg:scale-100 ${
                     isImageHovered
                       ? "translate-x-0 translate-y-0 scale-90 lg:scale-110 opacity-100"
                       : "translate-x-4 -translate-y-4 scale-50 opacity-0"
@@ -188,7 +170,7 @@ export default function Hero({ section }: HeroProps) {
                 <SkillBubble
                   name="Node.js"
                   size="md"
-                  className={`absolute -left-2 top-8 sm:left-4 sm:top-20 z-10 pointer-events-none transition-all duration-500 transform scale-75 lg:scale-100 ${
+                  className={`absolute left-0 top-8 sm:left-4 sm:top-20 z-10 pointer-events-none transition-all duration-500 transform scale-75 lg:scale-100 ${
                     isImageHovered
                       ? "translate-x-0 translate-y-0 scale-90 lg:scale-110 opacity-100"
                       : "-translate-x-4 -translate-y-4 scale-50 opacity-0"
@@ -197,7 +179,7 @@ export default function Hero({ section }: HeroProps) {
                 <SkillBubble
                   name="TypeScript"
                   size="md"
-                  className={`absolute -left-2 bottom-16 sm:left-8 sm:bottom-32 z-10 pointer-events-none transition-all duration-700 transform scale-75 lg:scale-100 ${
+                  className={`absolute left-0 bottom-16 sm:left-8 sm:bottom-32 z-10 pointer-events-none transition-all duration-700 transform scale-75 lg:scale-100 ${
                     isImageHovered
                       ? "opacity-100 scale-90 lg:scale-110 translate-x-0"
                       : "opacity-0 scale-50 -translate-x-8"
@@ -206,7 +188,7 @@ export default function Hero({ section }: HeroProps) {
                 <SkillBubble
                   name="Nest.js"
                   size="md"
-                  className={`absolute -right-4 top-1/2 z-10 pointer-events-none transition-all duration-500 delay-100 transform scale-75 lg:scale-100 ${
+                  className={`absolute right-0 top-1/2 z-10 pointer-events-none transition-all duration-500 delay-100 transform scale-75 lg:scale-100 ${
                     isImageHovered
                       ? "opacity-100 scale-90 lg:scale-110 translate-y-0"
                       : "opacity-0 scale-50 translate-y-8"
@@ -215,7 +197,7 @@ export default function Hero({ section }: HeroProps) {
                 <SkillBubble
                   name="PostgreSQL"
                   size="md"
-                  className={`absolute -right-2 bottom-8 sm:right-8 sm:bottom-20 z-10 pointer-events-none transition-all duration-700 delay-200 transform scale-75 lg:scale-100 ${
+                  className={`absolute right-0 bottom-8 sm:right-8 sm:bottom-20 z-10 pointer-events-none transition-all duration-700 delay-200 transform scale-75 lg:scale-100 ${
                     isImageHovered
                       ? "opacity-100 scale-90 lg:scale-110 rotate-0"
                       : "opacity-0 scale-50 rotate-12 translate-y-8"
@@ -223,12 +205,19 @@ export default function Hero({ section }: HeroProps) {
                 />
               </div>
             </div>
-            <div className="w-full max-w-sm lg:max-w-none relative z-20">
-              <SpotifyNowPlayingCard />
-            </div>
           </div>
         </div>
       </div>
+
+      {/* Scroll Indicator */}
+      <button
+        onClick={() => document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' })}
+        className="absolute bottom-5 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-1 text-zinc-400 transition-colors hover:text-violet-500 dark:text-zinc-600 dark:hover:text-violet-400 sm:bottom-6"
+        aria-label={t('hero.scrollDown')}
+      >
+        <span className="text-xs font-medium tracking-wide uppercase">{t('hero.scrollDown', { defaultValue: 'Scroll' })}</span>
+        <ChevronDown className="size-5 animate-bounce motion-reduce:animate-none" />
+      </button>
     </section>
   );
 }

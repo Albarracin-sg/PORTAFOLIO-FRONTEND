@@ -9,12 +9,37 @@
       "next": "Next",
       "page": "Page {{current}} of {{total}}"
     },
+    "blogPage": {
+      "filterBy": "Filter by",
+      "clearFilter": "Clear filter",
+      "all": "All",
+      "showMoreFilters": "Show more filters",
+      "less": "Less",
+      "showLessFilters": "Show fewer filters",
+      "empty": "There are no articles yet.",
+      "emptyHint": "New content will be available soon.",
+      "featured": "Featured",
+      "pagination": {
+        "prev": "Previous",
+        "next": "Next",
+        "page": "Page {{current}} of {{total}}"
+      }
+    },
     "status": {
       "excellent": "Excellent",
       "good": "Good",
       "degraded": "degraded",
       "critical": "Critical"
     }
+  },
+  "mermaid": {
+    "copy": "Copy",
+    "copied": "Copied!",
+    "copyTitle": "Copy diagram source",
+    "copySuccess": "Diagram copied to clipboard"
+  },
+  "codeBlock": {
+    "copySuccess": "Code copied to clipboard"
   },
   "spotify": {
     "notListening": "I'm not listening to anything right now.",
@@ -29,24 +54,69 @@
     "home": "Home",
     "about": "About",
     "projects": "Projects",
+    "blog": "Blog",
     "stats": "Statistics",
     "contact": "Contact",
     "downloadCV": "Download CV",
+    "preferences": "Preferences",
+    "theme": "Theme",
+    "actions": "Actions",
+    "admin": "Admin",
+    "logout": "Logout",
+    "language": "Language",
+    "navigation": "Navigation",
     "back": "Back"
+  },
+  "blog": {
+    "explore": "Blog",
+    "title": "Articles",
+    "subtitle": "Ideas, tutorials, and reflections on software development.",
+    "featured": "Featured",
+    "empty": "No articles available yet.",
+    "emptyHint": "New content coming soon.",
+    "backToBlog": "Back to blog",
+    "relatedProject": "Related project",
+    "viewProject": "View project",
+    "pagination": {
+      "prev": "Previous",
+      "next": "Next",
+      "page": "Page {{current}} of {{total}}"
+    }
+  },
+  "blogPage": {
+    "filterBy": "Filter by",
+    "clearFilter": "Clear filter",
+    "all": "All",
+    "showMoreFilters": "Show more filters",
+    "showLessFilters": "Show fewer filters",
+    "less": "Less",
+    "sortBy": "Sort by",
+    "sort": {
+      "discover": "Discover",
+      "recent": "Most recent"
+    }
+  },
+  "blogPreview": {
+    "title": "Blog",
+    "subtitle": "Ideas, tutorials, and technical deep dives on software architecture, microservices, and artificial intelligence.",
+    "viewAll": "View all articles"
+  },
+  "blogDetail": {
+    "architecture": "Architecture"
   },
   "hero": {
     "greeting": "Hello, I'm Juan Albarracín",
-    "role": "Full-Stack Engineer (Backend Focus) Microservices & Distributed Architecture AI & MCP Integration",
-    "subtitle": "I design MCP-based orchestrators, NestJS/gRPC microservices and automation pipelines that eliminate real operational load — I don't optimize processes, I transform them.",
+    "tagline": "Software Developer. I care about the why, not just the how.",
+    "quote": "\"If you can imagine it, you can program it\"",
+    "quoteAuthor": "Alejandro Taboada Sánchez",
     "viewProjects": "View projects",
     "contactMe": "Contact me",
-    "yearsExperience": "Years of experience",
-    "projectsCompleted": "Projects completed",
-    "technologies": "Technologies"
+    "scrollDown": "Scroll"
   },
   "about": {
     "title": "About Me",
-    "bio": "Backend-focused Full-Stack Engineer specialized in replacing manual processes with intelligent systems powered by distributed architecture and AI. I design MCP-based orchestrators, NestJS/gRPC microservices, and automation pipelines that remove real operational load while keeping strong product and architecture thinking.",
+    "pill": "With purpose, not by default",
+    "bio": "I am about to finish Software Engineering and build projects that genuinely matter to me. Along the way, I discovered that easy solutions do not interest me: I enjoy getting to the root of problems and thinking with intention before acting. I enjoy learning, teaching, and working with others; I also seek out challenges and want people to tell me when I'm getting it wrong, because honest feedback is part of growth. That is why I value planning so much: it is where real risks become clear and the decisions that shape the work are made. I believe in eudaimonia: not fleeting happiness, but building a life with purpose. Technology excites me because it touches everything and opens up limitless possibilities; I want to keep creating things that matter, learning from others, and contributing wherever I can.",
     "technicalSkills": "Technical Skills",
     "professionalExperience": "Professional Experience",
     "personalProjects": "Personal Projects",
@@ -89,7 +159,7 @@
         "type": "work",
         "title": "Backend Developer & Architecture (Professional Internship)",
         "company": "Universitaria de Colombia – Innovation Area",
-        "period": "Jan 2025 – 2026",
+        "period": "Jan 2025 – Apr 2026",
         "location": "Bogotá, Colombia",
         "highlights": [
           "Designed NestJS, gRPC and PostgreSQL microservice systems applying DDD, CQRS and Clean Architecture in production.",
@@ -169,6 +239,12 @@
       "preview": "Project preview",
       "noTags": "No tags"
     },
+    "private": {
+      "badge": "Private project",
+      "title": "Work under confidentiality",
+      "description": "This project belongs to an organization or private agreement. I share its context and outcomes, but not its source code or repository.",
+      "noRepository": "Repository unavailable"
+    },
     "filters": {
       "all": "All",
       "searchLabel": "Search",
@@ -208,6 +284,8 @@
       "problem": "The Problem",
       "solution": "Solution",
       "challenge": "The Challenge",
+      "relatedArticles": "Articles",
+      "architecture": "Architecture",
       "techStack": "Technical Stack",
       "summary": "Summary",
       "category": "Category",
@@ -292,6 +370,12 @@
     }
   },
   "stats": {
+    "preview": {
+      "eyebrow": "GitHub activity",
+      "title": "Statistics",
+      "description": "Repositories, stars, forks, and followers from my GitHub activity.",
+      "action": "View full statistics"
+    },
     "title": "Technical Statistics",
     "subtitle": "Real technical experience indicators",
     "totalProjects": "Total Projects",
@@ -368,7 +452,10 @@
     "remoteExpert": "Remote expert",
     "softwareEngineer": "Software Engineer",
     "craftedWith": "Crafted with",
-    "in": "in"
+    "in": "in",
+    "copyEmail": "Copy email",
+    "emailCopied": "Email copied to clipboard",
+    "emailCopyFailed": "Could not copy the email. You can select and copy it manually."
   },
   "admin": {
     "login": {
@@ -459,6 +546,9 @@
       "searchPlaceholder": "Search work…",
       "sync": "Sync",
       "new": "New Project",
+      "generateAll": "Generate content",
+      "generateContent": "Generate content",
+      "generating": "Generating…",
       "noResults": "No projects match your search.",
       "pagination": {
         "prev": "Previous",
@@ -490,9 +580,13 @@
         "fields": {
           "title": "Title",
           "category": "Category",
-          "status": "Status",
-          "featured": "Featured Project",
-          "github": "GitHub Repository",
+           "status": "Status",
+           "featured": "Featured Project",
+           "active": "Visible in portfolio",
+           "kind": "Project type",
+           "publicProject": "Public project",
+           "privateProject": "Private project",
+           "github": "GitHub Repository",
           "live": "Live Demo",
           "date": "Release Date",
           "techStack": "Tech Stack (comma separated)"
@@ -528,6 +622,16 @@
           "save": "Save Changes"
         }
       }
+    },
+    "blog": {
+      "title": "Blog",
+      "subtitle": "Manage blog articles",
+      "newArticle": "New Article",
+      "editArticle": "Edit Article",
+      "noArticles": "No articles yet",
+      "confirmDelete": "Are you sure you want to delete this article?",
+      "saved": "Article saved successfully",
+      "deleted": "Article deleted"
     },
     "messages": {
       "title": "Inbox",

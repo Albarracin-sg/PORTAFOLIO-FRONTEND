@@ -59,6 +59,7 @@ export default function Navbar({
 
   const { isMobileMenuOpen, isVisible } = state;
   const lastScrollY = useRef(0);
+  const visibleAnchorY = useRef(0);
   const lockedScrollY = useRef(0);
   const { token, logout } = useAdminAuth();
 
@@ -67,9 +68,11 @@ export default function Navbar({
       const currentScrollY = window.scrollY;
       if (currentScrollY < 24) {
         dispatch({ type: "SET_VISIBLE", payload: true });
+        visibleAnchorY.current = currentScrollY;
       } else if (currentScrollY < lastScrollY.current) {
         dispatch({ type: "SET_VISIBLE", payload: true });
-      } else if (currentScrollY > lastScrollY.current) {
+        visibleAnchorY.current = currentScrollY;
+      } else if (currentScrollY - visibleAnchorY.current > 48) {
         dispatch({ type: "SET_VISIBLE", payload: false });
       }
       lastScrollY.current = currentScrollY;
@@ -122,6 +125,7 @@ export default function Navbar({
     { key: "home", label: t("nav.home") },
     { key: "about", label: t("nav.about") },
     { key: "projects", label: t("nav.projects") },
+    { key: "blog", label: t("nav.blog") },
     { key: "stats", label: t("nav.stats") },
     { key: "contact", label: t("nav.contact") },
   ];
@@ -131,14 +135,10 @@ export default function Navbar({
     { value: "en", label: "English", flag: "🇺🇸", shortLabel: "EN" },
   ] as const;
 
-  const currentLanguage =
-    languageOptions.find((option) => option.value === language) ?? languageOptions[0];
-
   const activeLogo = isDark ? "/logoNigth.webp" : logoImg;
 const logoSizes = isDark ? "h-16 w-auto" : "h-14 w-auto";
 
   const scrollToSection = (sectionId: string) => {
-    if (sectionId === "stats") { onPageChange("stats"); return; }
     if (sectionId === "home") {
       onPageChange("home");
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -170,7 +170,6 @@ const logoSizes = isDark ? "h-16 w-auto" : "h-14 w-auto";
               language={language}
               onLanguageChange={onLanguageChange}
               languageOptions={languageOptions}
-              currentLanguage={currentLanguage}
               isChangingLang={isChangingLang}
               token={token}
               logout={logout}

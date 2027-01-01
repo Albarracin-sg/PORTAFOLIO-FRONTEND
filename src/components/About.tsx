@@ -1,7 +1,9 @@
-import { memo, useMemo, useEffect, useRef, useReducer } from "react";
-import { Briefcase, GraduationCap, MapPin, Sparkles, ArrowRight, Code2, Brain } from "lucide-react";
+import { memo, useEffect, useMemo, useRef, useReducer, useState, type PointerEvent } from "react";
+import { Briefcase, GraduationCap, MapPin, ArrowRight, Code2, Brain } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { SkillBubble } from "./SkillBubble";
+import skateDayImg from "@/assets/about/skate-day.png";
+import skateNightImg from "@/assets/about/skate-nitgh.png";
 
 interface AboutProps {
   section?: { id: string; type: string; content: Record<string, unknown> };
@@ -26,6 +28,7 @@ type EducationEntry = {
 };
 type AboutDictionary = {
   title: string;
+  pill: string;
   bio: string;
   technicalSkills: string;
   softSkillsTitle: string;
@@ -40,47 +43,82 @@ type AboutDictionary = {
 };
 
 const SkillMarqueeRow = memo(function SkillMarqueeRow({ items, reverse }: { items: string[]; reverse?: boolean }) {
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef({ active: false, startX: 0, startScrollLeft: 0 });
+  const [isDragging, setIsDragging] = useState(false);
   const animationStyle = useMemo(
     () => ({
       animation: `marquee${reverse ? "R" : ""} ${Math.max(items.length, 1) * 4}s linear infinite`,
+      animationPlayState: isDragging ? "paused" : "running",
       width: "max-content",
     }),
-    [items.length, reverse]
+    [isDragging, items.length, reverse]
   );
 
+  const startDrag = (event: PointerEvent<HTMLDivElement>) => {
+    const scroller = scrollerRef.current;
+    if (!scroller) return;
+
+    const loopWidth = scroller.scrollWidth / 3;
+    if (loopWidth > 0 && (scroller.scrollLeft <= 1 || scroller.scrollLeft >= loopWidth * 2)) {
+      scroller.scrollLeft = loopWidth;
+    }
+
+    dragRef.current = {
+      active: true,
+      startX: event.clientX,
+      startScrollLeft: scroller.scrollLeft,
+    };
+    setIsDragging(true);
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const drag = (event: PointerEvent<HTMLDivElement>) => {
+    const scroller = scrollerRef.current;
+    if (!scroller || !dragRef.current.active) return;
+    const delta = event.clientX - dragRef.current.startX;
+    const loopWidth = scroller.scrollWidth / 3;
+    let nextScrollLeft = dragRef.current.startScrollLeft - delta;
+
+    while (loopWidth > 0 && nextScrollLeft <= 0) nextScrollLeft += loopWidth;
+    while (loopWidth > 0 && nextScrollLeft >= loopWidth * 2) nextScrollLeft -= loopWidth;
+
+    scroller.scrollLeft = nextScrollLeft;
+  };
+
+  const endDrag = () => {
+    dragRef.current.active = false;
+    setIsDragging(false);
+  };
+
   return (
-    <div className="relative overflow-hidden">
+    <div className="relative">
+      <div
+        ref={scrollerRef}
+        className="cursor-grab select-none overflow-x-scroll overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden active:cursor-grabbing"
+        onPointerDown={startDrag}
+        onPointerMove={drag}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+      >
+        <div className="flex py-3" style={animationStyle}>
+          {[0, 1, 2].map((copy) => (
+            <div key={copy} className="flex shrink-0 gap-4 pr-4">
+              {items.map((skill) => (
+                <SkillBubble
+                  key={`m${copy}-${skill}`}
+                  name={skill}
+                  showName={true}
+                  size="md"
+                  className="cursor-grab whitespace-nowrap active:cursor-grabbing"
+                />
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
       <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-20 bg-gradient-to-r from-background to-transparent" />
       <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-20 bg-gradient-to-l from-background to-transparent" />
-      <div className="flex gap-4 py-3" style={animationStyle}>
-        {items.map((skill) => (
-          <SkillBubble
-            key={`m1-${skill}`}
-            name={skill}
-            showName={true}
-            size="md"
-            className="cursor-default whitespace-nowrap"
-          />
-        ))}
-        {items.map((skill) => (
-          <SkillBubble
-            key={`m2-${skill}`}
-            name={skill}
-            showName={true}
-            size="md"
-            className="cursor-default whitespace-nowrap"
-          />
-        ))}
-        {items.map((skill) => (
-          <SkillBubble
-            key={`m3-${skill}`}
-            name={skill}
-            showName={true}
-            size="md"
-            className="cursor-default whitespace-nowrap"
-          />
-        ))}
-      </div>
     </div>
   );
 });
@@ -161,28 +199,26 @@ export default function About(_props: AboutProps) {
 
           {/* HEADER */}
           <div className="mx-auto mb-36 max-w-4xl text-center fu1">
-            <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-violet-400/25 bg-violet-500/8 px-4 py-1.5 text-xs font-semibold uppercase tracking-widest text-violet-600 dark:text-violet-400">
-              <Sparkles className="size-3" />
-              Backend-first engineer
-            </p>
             <h2 className="text-5xl font-semibold tracking-tight text-zinc-900 dark:text-white sm:text-6xl">
               {about.title}
             </h2>
             <p className="mx-auto mt-5 max-w-3xl text-sm leading-7 text-zinc-600 dark:text-zinc-400 sm:text-base">
               {about.bio}
             </p>
-            <div className="mt-8 flex justify-center gap-12 border-y border-zinc-200/80 py-5 dark:border-white/[0.07]">
-              {[
-                ["MCP", "orquestadores"],
-                ["DDD", "CQRS + Clean Arch"],
-                ["IA", "aplicada a producto"],
-              ].map(([v, l]) => (
-                <div key={l} className="flex flex-col items-center gap-0.5">
-                  <span className="font-mono text-xl font-bold text-zinc-900 dark:text-white">{v}</span>
-                  <span className="text-[10px] uppercase tracking-widest text-zinc-500 dark:text-zinc-600">{l}</span>
-                </div>
-              ))}
-            </div>
+            <img
+              src={skateDayImg}
+              alt=""
+              width={320}
+              height={320}
+              className="mx-auto mt-6 size-44 object-contain dark:hidden sm:size-56 lg:size-80"
+            />
+            <img
+              src={skateNightImg}
+              alt=""
+              width={320}
+              height={320}
+              className="mx-auto mt-6 hidden size-44 object-contain dark:block sm:size-56 lg:size-80"
+            />
           </div>
 
           {/* SKILLS MARQUEE */}
@@ -200,7 +236,7 @@ export default function About(_props: AboutProps) {
               {about.softSkillsList.map((skill, index) => (
                 <div
                   key={`soft-skill-${skill.toLowerCase().replace(/\s+/g, "-")}`}
-                  className="relative rounded-2xl border border-zinc-200 bg-white px-5 py-3.5 text-sm text-black transition-colors hover:border-violet-300 hover:bg-violet-50 hover:text-violet-950 dark:border-white/[0.07] dark:bg-white/[0.025] dark:text-white dark:hover:bg-white/[0.05] dark:hover:text-white"
+                  className="relative rounded-2xl border border-zinc-200 bg-white px-5 py-3.5 text-sm text-black transition-colors hover:border-violet-300 hover:bg-violet-50 hover:text-violet-950 dark:border-white/10 dark:bg-zinc-950/75 dark:text-white dark:hover:bg-zinc-900/50 dark:hover:text-white"
                 >
                   <span className="absolute right-3 top-2.5 font-mono text-[9px] text-zinc-500 dark:text-zinc-500">
                     {String(index + 1).padStart(2, "0")}
@@ -238,7 +274,7 @@ export default function About(_props: AboutProps) {
                 {about.professionalExperienceItems.map((item) => (
                   <article
                     key={`${item.company}-${item.title}`}
-                    className="relative rounded-2xl border border-zinc-200 bg-white/85 p-6 transition-colors hover:border-violet-400/20 hover:bg-white dark:border-white/[0.07] dark:bg-white/[0.025] dark:hover:bg-white/[0.04]"
+                    className="relative rounded-2xl border border-zinc-200 bg-white/85 p-6 transition-colors hover:border-violet-400/20 hover:bg-white dark:border-white/10 dark:bg-zinc-950/75 dark:hover:bg-zinc-900/50"
                   >
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div>
@@ -251,7 +287,7 @@ export default function About(_props: AboutProps) {
                         )}
                       </div>
                       {item.period && (
-                        <span className="shrink-0 self-start rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs font-mono text-zinc-500 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-400">
+                        <span className="shrink-0 self-start rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs font-mono text-zinc-500 dark:border-white/10 dark:bg-zinc-950 dark:text-zinc-400">
                           {item.period}
                         </span>
                       )}
@@ -262,7 +298,7 @@ export default function About(_props: AboutProps) {
                         {item.highlights?.map((h) => {
                           const highlightId = `h-${h.toLowerCase().replace(/\s+/g, "-").slice(0, 20)}`;
                           return (
-                            <li key={highlightId} className="flex gap-2.5 rounded-xl border border-zinc-200/80 bg-zinc-50/80 px-3.5 py-2.5 text-xs leading-6 text-zinc-600 dark:border-white/[0.05] dark:bg-white/[0.02] dark:text-zinc-400">
+                            <li key={highlightId} className="flex gap-2.5 rounded-xl border border-zinc-200/80 bg-zinc-50/80 px-3.5 py-2.5 text-xs leading-6 text-zinc-600 dark:border-white/10 dark:bg-zinc-950/50 dark:text-zinc-400">
                               <ArrowRight className="mt-0.5 size-3 shrink-0 text-violet-500" />
                               {h}
                             </li>
@@ -282,13 +318,13 @@ export default function About(_props: AboutProps) {
                 {about.personalProjectItems.map((item) => (
                   <article
                     key={item.title}
-                    className="rounded-2xl border border-zinc-200 bg-white/85 p-6 transition-colors hover:border-violet-400/20 hover:bg-white dark:border-white/[0.07] dark:bg-white/[0.025] dark:hover:bg-white/[0.04]"
+                    className="rounded-2xl border border-zinc-200 bg-white/85 p-6 transition-colors hover:border-violet-400/20 hover:bg-white dark:border-white/10 dark:bg-zinc-950/75 dark:hover:bg-zinc-900/50"
                   >
                     <h4 className="text-base font-semibold text-zinc-900 dark:text-white">{item.title}</h4>
                     {item.company && (
                       <p className="mt-2 flex flex-wrap gap-1.5">
                         {item.company.split("·").map((tag) => (
-                          <span key={tag} className="rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-[11px] text-zinc-600 dark:border-white/10 dark:bg-white/[0.04] dark:text-zinc-400">
+                          <span key={tag} className="rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-[11px] text-zinc-600 dark:border-white/10 dark:bg-zinc-950 dark:text-zinc-400">
                             {tag.trim()}
                           </span>
                         ))}
@@ -316,10 +352,10 @@ export default function About(_props: AboutProps) {
                 {about.educationItems.map((item) => (
                   <article
                     key={`${item.institution}-${item.title}`}
-                    className="rounded-2xl border border-zinc-200 bg-white/85 p-6 transition-colors hover:border-violet-400/20 hover:bg-white dark:border-white/[0.07] dark:bg-white/[0.025] dark:hover:bg-white/[0.04]"
+                    className="rounded-2xl border border-zinc-200 bg-white/85 p-6 transition-colors hover:border-violet-400/20 hover:bg-white dark:border-white/10 dark:bg-zinc-950/75 dark:hover:bg-zinc-900/50"
                   >
                     <div className="flex items-center gap-3 mb-3">
-                      <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 dark:border-white/10 dark:bg-white/[0.04]">
+                      <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 dark:border-white/10 dark:bg-zinc-950">
                         <GraduationCap className="size-5 text-violet-600 dark:text-violet-400" />
                       </div>
                       <div>
