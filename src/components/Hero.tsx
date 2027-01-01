@@ -1,5 +1,5 @@
 import { ArrowRight, Mail, Download, ChevronDown } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { EditableImage } from "@/features/admin/InlineEdit";
 import { useSectionEditor } from "@/features/admin/hooks/useSectionEditor";
 import { useAdminAuth } from "@/features/admin/AdminAuthProvider";
@@ -11,6 +11,59 @@ import { SkillBubble } from "./SkillBubble";
 import { SpotifyNowPlayingCard } from "./SpotifyNowPlayingCard";
 import logoImg from "@/assets/logo.webp";
 import cvPdf from "@/assets/cv/JUAN_ALBARRACIN_CV.pdf";
+
+// Sample the logo once per theme. Keep the original visible until the canvas is ready.
+function AsciiPortrait({ src, dark, active, onReady }: { src: string; dark: boolean; active: boolean; onReady: (src: string) => void }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const image = new Image();
+    image.onload = () => {
+      const cols = 100;
+      const rows = Math.max(1, Math.round(cols * image.height / image.width * 0.625));
+      const sample = document.createElement('canvas');
+      sample.width = cols;
+      sample.height = rows;
+      const grid = sample.getContext('2d');
+      const ink = canvas.getContext('2d');
+      if (!grid || !ink) return;
+      grid.drawImage(image, 0, 0, cols, rows);
+      const pixels = grid.getImageData(0, 0, cols, rows).data;
+      canvas.width = cols * 10;
+      canvas.height = rows * 16;
+      ink.font = 'bold 16px monospace';
+      ink.textBaseline = 'middle';
+      const ramp = '.:-=+*#%@';
+      for (let i = 0; i < pixels.length; i += 4) {
+        const alpha = pixels[i + 3] / 255;
+        if (alpha < 0.1) continue;
+        const light = (pixels[i] * 0.3 + pixels[i + 1] * 0.59 + pixels[i + 2] * 0.11) / 255;
+        const density = dark ? light : 1 - light;
+        ink.fillStyle = dark
+          ? (density > 0.65 ? '#ede9fe' : '#a78bfa')
+          : (density > 0.65 ? '#4c1d95' : '#7c3aed');
+        ink.globalAlpha = alpha * (0.45 + 0.55 * density);
+        const cell = i / 4;
+        ink.fillText(ramp[Math.round(density * 8)], (cell % cols) * 10, Math.floor(cell / cols) * 16 + 8);
+      }
+      onReady(src);
+    };
+    image.src = src;
+    return () => {
+      image.onload = null;
+    };
+  }, [src, dark, onReady]);
+
+  return (
+    <canvas
+      ref={ref}
+      aria-hidden="true"
+      className={`pointer-events-none absolute inset-0 size-full object-contain motion-safe:transition-opacity duration-500 ${active ? 'opacity-100' : 'opacity-0'} ${dark ? 'scale-110' : ''}`}
+    />
+  );
+}
 
 interface HeroProps {
   scrollY?: number;
@@ -25,6 +78,7 @@ export default function Hero({ section }: HeroProps) {
   const { token } = useAdminAuth();
   const { isEditMode } = useEditMode();
   const [uploading, setUploading] = useState<'primary' | 'secondary' | null>(null);
+  const [renderedLogo, setRenderedLogo] = useState("");
   const activeLogo = isDark ? '/logoNigth.webp' : logoImg;
   const primaryImage = activeLogo;
   const canEditImages = isEditMode && !!token && window.location.pathname.startsWith('/admin/live');
@@ -130,8 +184,8 @@ export default function Hero({ section }: HeroProps) {
                 </div>
               )}
               <div
-                className="group relative size-full lg:h-[32rem] lg:w-[32rem] cursor-pointer overflow-visible flex items-center justify-center focus:outline-hidden"
-                onMouseEnter={() => setIsImageHovered(true)}
+                className="group relative size-full lg:h-[32rem] lg:w-[32rem] cursor-pointer overflow-visible flex items-center justify-center rounded-3xl focus-visible:ring-2 focus-visible:ring-violet-400"
+                onPointerEnter={(event) => { if (event.pointerType === "mouse") setIsImageHovered(true); }}
                 onMouseLeave={() => setIsImageHovered(false)}
                 onClick={() => setIsImageHovered(!isImageHovered)}
                 onKeyDown={(e) => {
@@ -141,6 +195,7 @@ export default function Hero({ section }: HeroProps) {
                   }
                 }}
                 role="button"
+                aria-pressed={isImageHovered}
                 tabIndex={0}
                 aria-label={t('hero.imageInteraction', { defaultValue: 'Toggle image hover effect' })}
               >
@@ -149,12 +204,15 @@ export default function Hero({ section }: HeroProps) {
                     isImageHovered ? "scale-[1.05]" : "scale-100"
                   } relative lg:absolute lg:inset-0`}
                 >
-                  <EditableImage
-                    src={primaryImage}
-                    alt="Developer Illustration"
-                    onSave={(value) => updateField('primaryImage', value)}
-                    className={`w-full h-auto max-h-[45vh] lg:max-h-full object-contain ${isDark ? "scale-110" : ""}`}
-                  />
+                  <div className={`size-full motion-safe:transition-opacity duration-500 ${isImageHovered && renderedLogo === primaryImage ? "opacity-15" : ""}`}>
+                    <EditableImage
+                      src={primaryImage}
+                      alt="Developer Illustration"
+                      onSave={(value) => updateField('primaryImage', value)}
+                      className={`w-full h-auto max-h-[45vh] lg:max-h-full object-contain ${isDark ? "scale-110" : ""}`}
+                    />
+                  </div>
+                  <AsciiPortrait src={primaryImage} dark={isDark} active={isImageHovered && renderedLogo === primaryImage} onReady={setRenderedLogo} />
                 </div>
 
                 {/* Skill Bubbles — appear on hover */}
