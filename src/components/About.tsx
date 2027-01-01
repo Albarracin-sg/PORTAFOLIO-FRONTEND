@@ -141,7 +141,7 @@ const SkillMarquee = memo(function SkillMarquee({ groups }: { groups: SkillGroup
 });
 
 export default function About({ editorial }: AboutProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const about = useMemo(() => t("about", { returnObjects: true }) as AboutDictionary, [t]);
   const technicalSkillGroups = useMemo(() => about.technicalSkillGroups ?? [], [about]);
   
@@ -203,7 +203,13 @@ export default function About({ editorial }: AboutProps) {
             <div data-stop="" />
             <div>
               <h2>{about.title}</h2>
-              <p>{about.bio}</p>
+              <p className="intro">{i18n.language.startsWith('es')
+                ? 'Me gusta entender qué pasa detrás de cada clic. Trabajo con APIs, microservicios y herramientas de IA.'
+                : 'I like figuring out what happens after a click. I work with APIs, microservices and AI tools.'}</p>
+              <details>
+                <summary>{i18n.language.startsWith('es') ? 'Mi historia' : 'My story'}</summary>
+                <p>{about.bio}</p>
+              </details>
               <SpotifyNowPlayingCard />
             </div>
           </div> : (
@@ -239,7 +245,7 @@ export default function About({ editorial }: AboutProps) {
             </div>
           </div>
 
-          <details className="resume" open={!editorial}>
+          <details className={editorial ? "resume interactive" : "resume"} open={!editorial}>
             <summary>{about.professionalExperience} &amp; {about.education}</summary>
           {/* SOFT SKILLS */}
           <div className="mb-36 fu3">
