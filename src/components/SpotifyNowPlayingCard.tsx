@@ -17,7 +17,7 @@ function loadFromCache(): SpotifyTrack | null {
     const raw = localStorage.getItem(CACHE_KEY);
     if (!raw) return null;
     const entry = JSON.parse(raw);
-    return entry?.data ?? null;
+    return Date.now() - entry?.timestamp < 60000 ? entry?.data ?? null : null;
   } catch {
     return null;
   }
@@ -35,7 +35,7 @@ function saveToCache(track: SpotifyTrack) {
 }
 
 export function SpotifyNowPlayingCard() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [state, setState] = useState<{
     track: SpotifyTrack | null;
     error: boolean;
@@ -112,7 +112,7 @@ export function SpotifyNowPlayingCard() {
           <Music2 className="size-3.5 text-zinc-400 dark:text-zinc-500" />
         </div>
         <span className="text-xs tracking-wide text-zinc-400 dark:text-zinc-500">
-          {t('spotify.notListening')}
+          {error ? (i18n.language.startsWith('es') ? 'Spotify no disponible' : 'Spotify unavailable') : t('spotify.notListening')}
         </span>
       </div>
     );

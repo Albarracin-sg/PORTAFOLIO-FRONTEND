@@ -100,7 +100,10 @@ export type ApiStats = {
 export async function fetchNowPlaying() {
   // El backend devuelve { track, cached, stale, … } - extraer solo track
   const response = await apiRequest<{ track: SpotifyTrack; cached: boolean; stale: boolean }>('/public/spotify/now-playing');
-  return response.track;
+  if (response.stale && !response.cached) throw new Error('Spotify unavailable');
+  return response.stale && response.track.type === 'now_playing'
+    ? { ...response.track, type: 'recently_played' as const }
+    : response.track;
 }
 
 export async function fetchApiStats() {

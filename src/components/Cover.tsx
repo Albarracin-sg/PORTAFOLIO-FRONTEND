@@ -32,7 +32,7 @@ export function Cover() {
           <div data-stop="" />
           <span className="spark" aria-hidden="true">✳</span>
           <span className="tag" aria-hidden="true">{'{ }'}</span>
-          <small>{es ? 'Toca el retrato o desplázate ↓' : 'Tap the portrait or scroll ↓'}</small>
+          <small>{es ? 'Toca el ojo o desplázate ↓' : 'Tap the eye or scroll ↓'}</small>
         </div>
       </div>
       <div className="cover-line">

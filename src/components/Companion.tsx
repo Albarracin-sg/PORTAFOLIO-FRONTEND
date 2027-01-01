@@ -1,139 +1,181 @@
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/features/theme';
-import portrait from '@/assets/logo.webp';
-import dj from '@/assets/about/skate-day.png';
-import { catImages } from '@/assets/stack/cats';
 
-const clamp = (x:number) => Math.min(1, Math.max(0,x));
-const smooth = (x:number) => x*x*(3-2*x);
-const sources = [portrait,dj,...catImages.map(c=>c.day)];
-type Point = { x:number; y:number; glyph:string; color:number };
+const { min, max, sin, cos, abs, sqrt, pow } = Math;
+const smooth = (v:number) => { const u = max(0,min(1,v)); return u*u*(3-2*u) };
 
-async function sample(src:string, index:number) {
-  const img = new Image();
-  img.src = src;
-  await img.decode();
-  const grid = document.createElement('canvas');
-  grid.width=152; grid.height=100;
-  const pen=grid.getContext('2d')!;
-  const scale=Math.min(146/img.width,146/img.height);
-  const w=img.width*scale,h=img.height*scale/1.52;
-  pen.drawImage(img,(152-w)/2,(100-h)/2,w,h);
-  const pixels=pen.getImageData(0,0,152,100).data;
-  const points:Point[]=[];
-  const symbols='01{}+*=#@%';
-  for(let i=0;i<pixels.length;i+=4){
-    const k=i/4, x=k%152, y=Math.floor(k/152);
-    const ink=(1-pixels[i]/255)*pixels[i+3]/255;
-    if(ink < (index===0 ? .24 : .09)) continue;
-    points.push({x:(x+.5)/152,y:(y+.5)/100,
-      glyph:symbols[(k*17+Math.floor(k/11))%symbols.length],
-      color:ink<.4 ? 2 : ((x+2*y)%63<13 ? 1 : 0)});
-  }
-  return points;
+// Adapted from the pond character in Albarracin-sg/jardin, index.html (teatro).
+function createPainter(ctx:CanvasRenderingContext2D, dark:boolean) {
+  let cols=0,rows=0,unit=0,field=new Float32Array(0),impulse=-10,side=0;
+  const ink=' .:;~+=ox*%#@';
+  function put(x:number,y:number,v:number){
+let i=Math.round((cols-1)/2+x*unit),j=Math.round((rows-1)/2+y*unit/1.65)
+if(i>=0&&i<cols&&j>=0&&j<rows)field[i+j*cols]=2+v
+}
+function curve(x:number,y:number,b:number,c:number,X:number,Y:number,r:number,R:number,light=1){
+let n=Math.ceil(unit*2.1*(Math.hypot(x-b,y-c)+Math.hypot(X-b,Y-c)))
+for(let i=0;i<=n;i++){
+let u=i/n,f=1-u,dx=f*(b-x)+u*(X-b),dy=f*(c-y)+u*(Y-c),d=Math.hypot(dx,dy)||1
+let px=f*f*x+2*f*u*b+u*u*X,py=f*f*y+2*f*u*c+u*u*Y,w=r*f+R*u
+let k=Math.ceil(w*unit*1.5)
+for(let j=-k;j<=k;j++){let v=j/k
+put(px-v*w*dy/d,py+v*w*dx/d,light*(.18+.74*sqrt(1-v*v)*(.75+.25*v)+.08*sin(u*22)))}
+}}
+function eye(time:number,hit:number){
+let blink=1-pow(max(0,cos(1.52*time+2)),100)
+blink*=1-.97*Math.exp(-100*(time-impulse-.115)**2)
+let gaze=.075*sin(time*1.26)+side*.13,phase=.053*sin(time*.83)+hit*.14
+for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+let x=(i-(cols-1)/2)/unit,y=(j-(rows-1)/2)*1.65/unit
+let a=Math.atan2(y,x)+phase,r=Math.hypot(x,y),b=abs(Math.atan2(sin(a*8),cos(a*8)))/8
+let lim=(.944+.029*sin(time*2+3*a))/(cos(b)+2.82*sin(b))
+if(r<lim)field[j*cols+i]=.69+.16*cos(17*r+time*2)+.13*sin(43*a+time)+.09*sin(i*24+j*7)
+if(abs(x)<.37&&abs(y)<.012+.135*(1-(x/.37)**2)*blink){
+let pupil=Math.hypot(x-gaze,y)
+field[j*cols+i]=pupil<.095&&Math.hypot(x-gaze+.033,y+.04)>.021?0:3
+}}
+for(let s of [-1,1]){
+let lev=.026*sin(time*1.5)+.065*hit,tilt=.024*sin(time*1.74)
+function stroke(points:number[]){
+for(let n=2;n<points.length;n+=4){
+let [x,y,b,c,X,Y]=points.slice(n-2,n+4)
+curve(s*x,y+lev,s*b,c+lev,s*X,Y+lev,.025,.025,1.15)}}
+stroke([.88,.12,.98,.44,.81,.51,.64,.63,.45,.43,.36,.33,.19,.283,.157,.187,.35,.21,.56,.24,.526,.061,.49,-.07,.34+tilt,-.44,.34,-.54,.45,-.42,.565,-.29,.644,-.066,.627,-.47,.69,-.5,.762,-.56,.761,-.35,.76,-.129,.777,.084])
+stroke([.76,-.18,.82,-.29,.872,-.167,.97,-.162,.93,.028,.95,.14,.788,.105])
+stroke([.867,-.18,.84,.04,.87,.107])
+if(s<0){
+stroke([.61,.185,.715,.27,.783,.39]);stroke([.786,.198,.71,.286,.605,.36])
+}else{
+for(let k=0;k<290;k++){let a=k*.029,r=.014+.015*a
+for(let q=-.011;q<.012;q+=.008)put(.702+(r+q)*cos(a),.297+lev+(r+q)*sin(a),2.9)}
+}}
+}
+
+  return (time:number, width:number, gaze:number, tap:number, accent:boolean) => {
+    side=gaze;
+    impulse=tap;
+    const density=width>340?142:width>180?94:60;
+    if(cols!==density){
+      cols=density;
+      rows=Math.round(cols/1.65);
+      unit=min((cols-2)/2,(rows-2)*1.65/1.96);
+      field=new Float32Array(cols*rows);
+      ctx.canvas.width=cols*10;
+      ctx.canvas.height=rows*17;
+      ctx.font='bold 17px monospace';
+      ctx.textBaseline='middle';
+    }
+    field.fill(0);
+    eye(time,Math.exp(-4*max(0,time-tap)));
+    ctx.clearRect(0,0,ctx.canvas.width,ctx.canvas.height);
+    const star=accent ? (dark?'#ff977a':'#b93520') : (dark?'#c298ff':'#6829bf');
+    const hands=dark?'#fff3d6':'#221334';
+    for(let y=0;y<rows;y++){
+      let row='',light=false;
+      for(let x=0;x<=cols;x++){
+        let v=x===cols?0:field[y*cols+x];
+        if((v>=2)!==light || x===cols){
+          ctx.fillStyle=light?hands:star;
+          if(row.trim()) ctx.fillText(row,(x-row.length)*10,y*17+8,row.length*10);
+          row='';light=!light;
+        }
+        if(v>=2) v=.7+.3*(v-2);
+        row+=ink[min(ink.length-1,max(0,Math.floor(v*12.5+((x+y)%2)*.7)))];
+      }
+    }
+  };
 }
 
 export function Companion(){
   const ref=useRef<HTMLButtonElement>(null);
   const { isDark }=useTheme();
   const { i18n }=useTranslation();
-  const es=i18n.language.startsWith('es');
   useEffect(()=>{
     const el=ref.current!;
-    const canvas=el.querySelector('canvas')!;
-    const ctx=canvas.getContext('2d')!;
+    const ctx=el.querySelector('canvas')!.getContext('2d');
+    if(!ctx) return;
+    const paint=createPainter(ctx,isDark);
     const root=el.closest('main')!;
-    const anchors=Array.from(root.querySelectorAll<HTMLElement>('[data-stop]'));
-    const motion=matchMedia('(prefers-reduced-motion: reduce)');
-    const colors=isDark ? ['#f2eaff','#ba91ff','#9168e3'] : ['#221335','#6725c9','#a680de'];
-    const models: Point[][]=[];
-    let frame=0, dead=false, pulse=-5000, pointerX=-2,pointerY=-2;
-    let marks:{x:number;y:number;size:number}[]=[];
-    let previous='',alternate=false;
-    const schedule=()=>{ if(!frame && !dead) frame=requestAnimationFrame(paint); };
+    const stops=Array.from(root.querySelectorAll<HTMLElement>('[data-stop]'));
+    const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+    let frame=0,timer=0,last=-1000,tap=-100,side=0,accent=false;
+    let positions:{x:number;y:number;size:number}[]=[];
     function measure(){
-      const parent=el.offsetParent!.getBoundingClientRect();
-      marks=anchors.map(node=>{
-        const r=node.getBoundingClientRect();
-        return {x:r.left+r.width/2-parent.left,y:r.top+r.height/2-parent.top,size:r.width};
+      positions=stops.map(node=>{
+        const rect=node.getBoundingClientRect();
+        return {x:rect.left+rect.width/2,y:rect.top+scrollY+rect.height/2,size:rect.width};
       });
-      previous=''; schedule();
+      schedule();
     }
-    function paint(now:number){
+    function schedule(){
+      if(!frame && !document.hidden) frame=requestAnimationFrame(render);
+    }
+    function render(now:number){
       frame=0;
-      if(!marks.length || !models[0]) return;
-      const parent=el.offsetParent!.getBoundingClientRect();
-      const center=innerHeight*.5-parent.top;
-      let n=0;
-      while(n<marks.length-2 && center>marks[n+1].y) n++;
-      const a=marks[n], b=marks[n+1];
-      const start=n===0 ? Math.max(a.y,innerHeight*.5) : a.y;
-      const t=clamp((center-start)/Math.max(1,b.y-start));
-      const u=motion.matches ? +(t>.5) : smooth(clamp((t-.16)/.68));
-      const mix=(x:number,y:number)=>x+(y-x)*u;
-      const travel=Math.sin(Math.PI*u);
-      const margin=Math.min(66,innerWidth*.06);
-      const side=n%2 ? margin : parent.width-margin;
-      const curve=n===0 ? travel*.62 : Math.min(1,travel*2.7);
-      const size=mix(a.size,b.size)*(1-curve)+Math.min(94,margin*1.65)*curve;
-      const x=mix(a.x,b.x)*(1-curve)+side*curve;
-      const y=mix(a.y,b.y);
+      if(!positions.length || document.hidden) return;
+      const h=innerHeight,w=document.documentElement.clientWidth;
+      const small=w<=760;
+      const base=small?86:min(132,max(100,w*.084));
+      const rail=base/2+10;
+      let size=base,x=rail,y=h-(small?100:125)-base/2;
+      let weight=0;
+      positions.forEach((p,i)=>{
+        const cy=p.y-scrollY;
+        const distance=abs(cy-h*.5);
+        const amount=i===0 && !small
+          ? 1-smooth(scrollY/(h*.68))
+          : 1-smooth((distance-h*.12)/(h*.30));
+        const t=reduce.matches ? +(amount>.65) : amount;
+        if(t<=0) return;
+        // Interpolate overlapping stops continuously instead of jumping between them.
+        size+=(min(p.size,h*.74)-size)*t;
+        x+=(p.x-x)*t;
+        y+=(cy-y)*t;
+        weight=max(weight,t);
+      });
+      const left=max(4,min(w-size-4,x-size/2));
+      const top=max(6,min(h-size-6,y-size/2));
       el.style.width=size+'px';
-      el.style.transform='translate3d('+(x-size/2)+'px,'+(y-size/2)+'px,0)';
-      el.style.pointerEvents=curve>.2 || (n===0 && travel>.25) ? 'none' : 'auto';
-      el.style.opacity=curve>.15 && (innerWidth<850 || n===0) ? '.18' : '1';
-      if(y+parent.top < -size || y+parent.top > innerHeight+size) return;
-      const from=models[n] || models[0], to=models[n+1] || from;
-      const phase=motion.matches?1:clamp((now-pulse)/850);
-      const key=[n,u.toFixed(3),pointerX,pointerY,phase,alternate].join('/');
-      if(previous===key) return;
-      previous=key;
-      ctx.clearRect(0,0,1000,1000);
-      ctx.font='bold 11px monospace'; ctx.textAlign='center';ctx.textBaseline='middle';
-      const burst=Math.sin(Math.PI*phase);
-      const count=Math.round(mix(from.length,to.length));
-      for(let i=0;i<count;i++){
-        const p=from[Math.floor(i*from.length/count)], q=to[Math.floor(i*to.length/count)];
-        const point=u<.5?p:q;
-        const scatter=(travel*.027+burst*.165)*((i*47%101)/101);
-        let px=mix(p.x,q.x)+scatter*Math.sin(i*7);
-        let py=mix(p.y,q.y)+scatter*Math.cos(i*7);
-        const dx=px-pointerX,dy=py-pointerY;
-        const force=motion.matches ? 0 : Math.max(0,1-Math.hypot(dx,dy)/.21);
-        px+=dx*force*1.6;py+=dy*force*1.6;
-        ctx.fillStyle=colors[force>.2?1:point.color];
-        ctx.fillText(alternate ? (i%2?'1':'0') : point.glyph,px*1000,py*1000);
+      el.style.transform='translate3d('+left+'px,'+top+'px,0)';
+      el.style.setProperty('--hit', weight>.04 && weight<.9 ? 'none' : 'auto');
+      el.classList.toggle('travelling',weight<.76);
+      if(now-last>=48 || reduce.matches){
+        paint(reduce.matches?0:now/1000,size,side,tap,accent);
+        last=now;
       }
-      el.dataset.loaded='true';
-      if(phase<1) schedule();
+      clearTimeout(timer);
+      if(!reduce.matches) timer=window.setTimeout(schedule,54);
     }
-    function move(e:PointerEvent){
-      const r=el.getBoundingClientRect();
-      pointerX=(e.clientX-r.left)/r.width;pointerY=(e.clientY-r.top)/r.height;schedule();
+    function point(e:PointerEvent){
+      side=(e.clientX/innerWidth-.5)*2;
+      if(!reduce.matches) schedule();
     }
-    function reset(){pointerX=pointerY=-2;schedule()}
-    function activate(){alternate=!alternate;pulse=performance.now();reset()}
+    function blink(){
+      tap=reduce.matches?-100:performance.now()/1000;
+      accent=!accent;last=-1000;schedule();
+    }
     const observer=new ResizeObserver(measure);
-    observer.observe(root);anchors.forEach(a=>observer.observe(a));
-    sources.forEach((src,i)=>sample(src,i).then(points=>{
-      if(!dead && points.length){models[i]=points;previous='';schedule()}
-    }).catch(()=>{}));
+    observer.observe(root);
+    stops.forEach(el=>observer.observe(el));
+    measure();
     window.addEventListener('scroll',schedule,{passive:true});
+    window.addEventListener('pointermove',point,{passive:true});
     window.addEventListener('resize',measure);
-    el.addEventListener('pointermove',move);
-    el.addEventListener('pointerleave',reset);
-    el.addEventListener('click',activate);
+    document.addEventListener('visibilitychange',schedule);
+    reduce.addEventListener('change',schedule);
+    el.addEventListener('click',blink);
     return ()=>{
-      dead=true; observer.disconnect(); cancelAnimationFrame(frame);
+      observer.disconnect();clearTimeout(timer);cancelAnimationFrame(frame);
       window.removeEventListener('scroll',schedule);
+      window.removeEventListener('pointermove',point);
       window.removeEventListener('resize',measure);
-      el.removeEventListener('pointermove',move);
-      el.removeEventListener('pointerleave',reset);
-      el.removeEventListener('click',activate);
+      document.removeEventListener('visibilitychange',schedule);
+      reduce.removeEventListener('change',schedule);
+      el.removeEventListener('click',blink);
     };
   },[isDark]);
-  return <button ref={ref} type="button" className="companion" aria-label={es?'Cambiar caracteres del retrato':'Switch portrait characters'}>
-    <img src={portrait} alt=""/><canvas width="1000" height="1000" aria-hidden="true"/>
+  return <button ref={ref} type="button" className="companion" aria-label={i18n.language.startsWith('es')?'Cambiar color del ojo':'Change eye color'}>
+    <canvas aria-hidden="true" />
   </button>
 }
