@@ -11,7 +11,6 @@ import { AdminDashboardPage } from '@/pages/Admin/DashboardPage';
 import ScrollToTop from './components/ui/ScrollToTop';
 import loadingImg from '@/assets/looading.png';
 
-const PortfolioPreviewPage = lazy(() => import('./pages/PortfolioPreview/index').then(m => ({ default: m.PortfolioPreviewPage })));
 const StatsPage = lazy(() => import('./pages/StatsPage/index').then(m => ({ default: m.StatsPage })));
 const AllProjectsPage = lazy(() => import('./pages/AllProjectsPage/index').then(m => ({ default: m.AllProjectsPage })));
 const ProjectDetailPage = lazy(() => import('./pages/ProjectDetailPage/index').then(m => ({ default: m.ProjectDetailPage })));
@@ -122,15 +121,8 @@ export default function App() {
           </Suspense>
         } />
       </Route>
-      <Route
-        path="/"
-        element={
-          <Suspense fallback={<PageFallback />}>
-            <PortfolioPreviewPage />
-          </Suspense>
-        }
-      />
-      <Route path="*" element={<RootLayout />}>
+      <Route path="/" element={<RootLayout />}>
+        <Route index element={<HomePage />} />
         <Route path="classic" element={<HomePage />} />
         <Route path="projects" element={
           <Suspense fallback={<PageFallback />}>
