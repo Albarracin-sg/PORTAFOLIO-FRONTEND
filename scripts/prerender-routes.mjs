@@ -105,10 +105,10 @@ async function collectRoutes(apiUrl) {
   const routes = [
     {
       path: '/',
-      title: 'Albarracín Portafolio | Juan Camilo Albarracín — Backend e IA',
-      heading: 'Portafolio de Juan Camilo Albarracín',
+      title: 'Juan Camilo Albarracín — Backend Engineering & Applied AI',
+      heading: 'Construyo sistemas que avanzan.',
       description:
-        'Portafolio de Juan Camilo Albarracín: proyectos de software, backend, microservicios, NestJS, TypeScript e integración de inteligencia artificial.',
+        'Ingeniero de software enfocado en backend, sistemas distribuidos y aplicaciones de inteligencia artificial. Explora proyectos, decisiones de arquitectura y soluciones reales.',
     },
     {
       path: '/projects',
