@@ -1,0 +1,417 @@
+import { useEffect, useMemo, useRef } from 'react';
+import { ArrowDown, ArrowUpRight, Github, Linkedin, Mail } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { fetchPublicProjects, type PublicProject } from '@/shared/api/public';
+import { useLocalStorageSWR } from '@/shared/hooks/useLocalStorageSWR';
+import cvPdf from '@/assets/cv/JUAN_ALBARRACIN_CV.pdf';
+
+const glyphs = ' .,:;+=*#%@01{}[]<>/\\';
+
+function AsciiField() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const context = canvas?.getContext('2d');
+    if (!canvas || !context) return;
+
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const pointer = { x: 0, y: 0 };
+    let width = 0;
+    let height = 0;
+    let rotation = 0;
+    let frame = 0;
+    let lastFrame = 0;
+    let visible = true;
+
+    const draw = (timestamp: number) => {
+      if (timestamp - lastFrame < 34 && timestamp !== 0) return;
+      lastFrame = timestamp;
+      if (!motionPreference.matches) rotation += 0.009;
+
+      context.clearRect(0, 0, width, height);
+      context.textAlign = 'center';
+      context.textBaseline = 'middle';
+
+      const fontSize = width < 520 ? 8 : 10;
+      const stepX = fontSize * 1.1;
+      const stepY = fontSize * 1.35;
+      const radius = Math.min(width, height) * 0.39;
+      const centerX = width * 0.5;
+      const centerY = height * 0.5;
+      const spin = rotation + pointer.x * 0.7;
+      const tilt = pointer.y * 0.45;
+
+      context.font = `700 ${fontSize}px 'JetBrains Mono', monospace`;
+
+      for (let y = -radius; y <= radius; y += stepY) {
+        for (let x = -radius; x <= radius; x += stepX) {
+          const nx = x / radius;
+          const ny = y / radius;
+          const distance = nx * nx + ny * ny;
+          if (distance > 1) continue;
+
+          const nz = Math.sqrt(1 - distance);
+          const rotatedX = nx * Math.cos(spin) - nz * Math.sin(spin);
+          const rotatedZ = nx * Math.sin(spin) + nz * Math.cos(spin);
+          const projectedY = ny * Math.cos(tilt) - rotatedZ * Math.sin(tilt);
+          const depth = ny * Math.sin(tilt) + rotatedZ * Math.cos(tilt);
+          const light = Math.max(0, Math.min(1, (depth + 1) / 2));
+          const glyphIndex = Math.min(glyphs.length - 1, Math.floor(light * (glyphs.length - 1)));
+          const glyph = glyphs[glyphIndex];
+
+          context.globalAlpha = 0.3 + light * 0.68;
+          context.fillStyle = light > 0.78 ? '#d2fc55' : light > 0.4 ? '#fff0d3' : '#817d72';
+          context.fillText(glyph, centerX + rotatedX * radius * 0.86, centerY + projectedY * radius * 0.86);
+        }
+      }
+
+      context.globalAlpha = 1;
+    };
+
+    const animate = (timestamp: number) => {
+      if (!visible || motionPreference.matches) return;
+      draw(timestamp);
+      frame = window.requestAnimationFrame(animate);
+    };
+
+    const resize = () => {
+      const rect = canvas.getBoundingClientRect();
+      const pixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+      width = rect.width;
+      height = rect.height;
+      canvas.width = Math.max(1, Math.round(width * pixelRatio));
+      canvas.height = Math.max(1, Math.round(height * pixelRatio));
+      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      draw(0);
+    };
+
+    const handlePointerMove = (event: PointerEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = ((event.clientY - rect.top) / rect.height) * 2 - 1;
+      if (motionPreference.matches) draw(performance.now());
+    };
+
+    const handlePointerLeave = () => {
+      pointer.x = 0;
+      pointer.y = 0;
+      if (motionPreference.matches) draw(performance.now());
+    };
+
+    const handleMotionChange = () => {
+      window.cancelAnimationFrame(frame);
+      if (motionPreference.matches) {
+        draw(performance.now());
+      } else if (visible) {
+        frame = window.requestAnimationFrame(animate);
+      }
+    };
+
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      window.cancelAnimationFrame(frame);
+      if (visible && !motionPreference.matches) {
+        frame = window.requestAnimationFrame(animate);
+      }
+    }, { threshold: 0.05 });
+
+    resize();
+    observer.observe(canvas);
+    window.addEventListener('resize', resize);
+    canvas.addEventListener('pointermove', handlePointerMove);
+    canvas.addEventListener('pointerleave', handlePointerLeave);
+    motionPreference.addEventListener('change', handleMotionChange);
+
+    if (!motionPreference.matches) frame = window.requestAnimationFrame(animate);
+
+    return () => {
+      window.cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener('resize', resize);
+      canvas.removeEventListener('pointermove', handlePointerMove);
+      canvas.removeEventListener('pointerleave', handlePointerLeave);
+      motionPreference.removeEventListener('change', handleMotionChange);
+    };
+  }, []);
+
+  return <canvas ref={canvasRef} className='absolute inset-0 h-full w-full' aria-hidden='true' />;
+}
+
+function getProjectDescription(project: PublicProject, language: string) {
+  return project.description[language] || project.description.es || project.description.en || '';
+}
+
+export function PortfolioPreviewPage() {
+  const { i18n } = useTranslation();
+  const language = i18n.language.startsWith('es') ? 'es' : 'en';
+  const isSpanish = language === 'es';
+  const { data: projects, isLoading } = useLocalStorageSWR('public-projects-cache', fetchPublicProjects);
+
+  const featuredProjects = useMemo(
+    () => (projects ?? []).filter((project) => project.isActive && project.featured).slice(0, 3),
+    [projects],
+  );
+
+  const skillGroups = useMemo(() => {
+    const groups = i18n.getResource(language, 'translation', 'about.technicalSkillGroups') as
+      | Array<{ title: string; items: string[] }>
+      | undefined;
+    return groups ?? [];
+  }, [i18n, language]);
+
+  const experience = useMemo(() => {
+    return i18n.getResource(language, 'translation', 'about.professionalExperienceItems.0') as
+      | { title?: string; company?: string; period?: string; location?: string; highlights?: string[] }
+      | undefined;
+  }, [i18n, language]);
+
+  useEffect(() => {
+    document.title = isSpanish
+      ? 'Juan Camilo Albarracín — Backend Engineer & AI Systems'
+      : 'Juan Camilo Albarracín — Backend Engineer & AI Systems';
+  }, [isSpanish]);
+
+  const toggleLanguage = () => {
+    void i18n.changeLanguage(isSpanish ? 'en' : 'es');
+  };
+
+  return (
+    <main id='top' className='min-h-screen overflow-hidden bg-[#050505] text-[#fff0d3] selection:bg-[#d2fc55] selection:text-black'>
+      <style>{`
+        @keyframes preview-marquee {
+          from { transform: translateX(0); }
+          to { transform: translateX(-50%); }
+        }
+        @keyframes preview-rise {
+          from { opacity: 0; transform: translateY(28px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+        .preview-rise { animation: preview-rise .8s cubic-bezier(.2,.7,.2,1) both; }
+        .preview-marquee { animation: preview-marquee 28s linear infinite; }
+        @media (prefers-reduced-motion: reduce) {
+          .preview-rise, .preview-marquee { animation: none !important; }
+        }
+      `}</style>
+
+      <header className='relative z-20 mx-auto flex w-full max-w-[1600px] items-center justify-between px-5 py-6 sm:px-9 lg:px-14'>
+        <a href='#top' className='font-mono text-xs font-bold tracking-[.18em] text-[#fff0d3]'>
+          JCA<span className='ml-2 text-[#d2fc55]'>/ 27</span>
+        </a>
+        <nav aria-label={isSpanish ? 'Navegación principal' : 'Main navigation'} className='hidden items-center gap-8 font-mono text-[10px] uppercase tracking-[.16em] text-[#b7b1a4] md:flex'>
+          <a href='#work' className='transition-colors hover:text-[#d2fc55]'>{isSpanish ? 'Proyectos' : 'Work'}</a>
+          <a href='#engineering' className='transition-colors hover:text-[#d2fc55]'>{isSpanish ? 'Ingeniería' : 'Engineering'}</a>
+          <Link to='/blog' className='transition-colors hover:text-[#d2fc55]'>{isSpanish ? 'Notas' : 'Notes'}</Link>
+          <a href='#contact' className='transition-colors hover:text-[#d2fc55]'>{isSpanish ? 'Contacto' : 'Contact'}</a>
+        </nav>
+        <div className='flex items-center gap-4'>
+          <button type='button' onClick={toggleLanguage} className='font-mono text-[10px] tracking-[.16em] text-[#d2fc55] transition-opacity hover:opacity-70' aria-label={isSpanish ? 'Switch to English' : 'Cambiar a español'}>
+            {isSpanish ? 'ES / EN' : 'EN / ES'}
+          </button>
+          <a href={cvPdf} download='JUAN_ALBARRACIN_CV.pdf' className='hidden border border-[#fff0d3]/35 px-4 py-2 font-mono text-[10px] uppercase tracking-[.14em] transition-colors hover:border-[#d2fc55] hover:text-[#d2fc55] sm:inline-flex'>
+            {isSpanish ? 'Descargar CV' : 'Download CV'}
+          </a>
+        </div>
+      </header>
+
+      <section className='relative mx-auto flex min-h-[calc(100svh-76px)] w-full max-w-[1600px] flex-col justify-between px-5 pb-7 pt-10 sm:px-9 sm:pt-12 lg:px-14 lg:pb-10'>
+        <div className='grid flex-1 items-center gap-6 lg:grid-cols-[1.05fr_.95fr]'>
+          <div className='preview-rise relative z-10 max-w-4xl'>
+            <p className='mb-7 font-mono text-[10px] uppercase tracking-[.24em] text-[#d2fc55]'>
+              {isSpanish ? 'Backend engineer · Sistemas distribuidos · IA aplicada' : 'Backend engineer · Distributed systems · Applied AI'}
+            </p>
+            <h1 className='max-w-5xl text-[clamp(3.7rem,10.2vw,10.5rem)] font-black leading-[.82] tracking-[-.085em]'>
+              {isSpanish ? (
+                <>
+                  CONSTRUYO
+                  <br />
+                  <span className='relative inline-block text-[#d2fc55]'>SISTEMAS</span>
+                  <br />
+                  QUE AVANZAN<span className='text-[#ff5037]'>.</span>
+                </>
+              ) : (
+                <>
+                  I BUILD
+                  <br />
+                  <span className='relative inline-block text-[#d2fc55]'>SYSTEMS</span>
+                  <br />
+                  THAT MOVE<span className='text-[#ff5037]'>.</span>
+                </>
+              )}
+            </h1>
+            <p className='mt-8 max-w-xl text-sm leading-7 text-[#b9b3a7] sm:text-base'>
+              {isSpanish
+                ? 'Diseño y desarrollo soluciones backend, arquitecturas distribuidas e integraciones de IA para convertir problemas complejos en software útil y mantenible.'
+                : 'I design and build backend solutions, distributed architectures and AI integrations that turn complex problems into useful, maintainable software.'}
+            </p>
+            <div className='mt-8 flex flex-wrap items-center gap-5'>
+              <a href='#work' className='group inline-flex items-center gap-3 bg-[#d2fc55] px-5 py-3 font-mono text-[10px] font-bold uppercase tracking-[.12em] text-black transition-transform hover:-translate-y-1'>
+                {isSpanish ? 'Explorar proyectos' : 'Explore selected work'}
+                <ArrowDown className='size-4 transition-transform group-hover:translate-y-1' />
+              </a>
+              <a href='#contact' className='font-mono text-[10px] uppercase tracking-[.12em] text-[#fff0d3] underline decoration-[#ff5037] decoration-2 underline-offset-4 transition-colors hover:text-[#d2fc55]'>
+                {isSpanish ? 'Hablemos' : 'Let’s talk'}
+              </a>
+            </div>
+          </div>
+
+          <div className='relative mx-auto aspect-square w-full max-w-[680px] overflow-hidden lg:ml-auto'>
+            <div className='absolute inset-[8%] rounded-full border border-[#fff0d3]/10' />
+            <div className='absolute inset-[19%] rounded-full border border-dashed border-[#d2fc55]/20' />
+            <AsciiField />
+            <div className='absolute left-[8%] top-[16%] font-mono text-[9px] leading-5 tracking-[.14em] text-[#8c887e]'>
+              <span className='text-[#d2fc55]'>●</span> SYSTEM / 001
+              <br />
+              {isSpanish ? 'NODO ACTIVO' : 'NODE ACTIVE'}
+            </div>
+            <div className='absolute bottom-[14%] right-[5%] font-mono text-[9px] tracking-[.14em] text-[#8c887e]'>
+              0x7F · {isSpanish ? 'EN MOVIMIENTO' : 'IN MOTION'}
+            </div>
+          </div>
+        </div>
+
+        <div className='mt-10 flex items-end justify-between border-t border-[#fff0d3]/20 pt-4 font-mono text-[9px] uppercase tracking-[.16em] text-[#8c887e]'>
+          <span>{isSpanish ? 'Bogotá, Colombia · Disponible para colaborar' : 'Bogotá, Colombia · Open to collaboration'}</span>
+          <span className='hidden sm:inline'>SCROLL TO EXPLORE ↓</span>
+          <span>01 / 04</span>
+        </div>
+      </section>
+
+      <div className='overflow-hidden border-y border-[#fff0d3]/15 py-4 text-[#d2fc55]'>
+        <div className='preview-marquee flex w-max gap-8 whitespace-nowrap font-mono text-[11px] uppercase tracking-[.2em]'>
+          {Array.from({ length: 2 }).map((_, index) => (
+            <span key={index} className='flex gap-8'>
+              <span>NESTJS</span><span>✳</span><span>TYPESCRIPT</span><span>✳</span><span>POSTGRESQL</span><span>✳</span><span>DDD / CQRS</span><span>✳</span><span>MICROSERVICES</span><span>✳</span><span>AI INTEGRATIONS</span><span>✳</span><span>DOCKER</span><span>✳</span>
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <section id='work' className='mx-auto w-full max-w-[1600px] px-5 py-24 sm:px-9 lg:px-14 lg:py-36'>
+        <div className='mb-14 flex flex-col justify-between gap-6 border-b border-[#fff0d3]/20 pb-7 sm:flex-row sm:items-end'>
+          <div>
+            <p className='mb-4 font-mono text-[10px] uppercase tracking-[.2em] text-[#d2fc55]'>01 / {isSpanish ? 'TRABAJO SELECCIONADO' : 'SELECTED WORK'}</p>
+            <h2 className='text-5xl font-black tracking-[-.07em] sm:text-7xl'>{isSpanish ? 'Hecho para funcionar.' : 'Built to work.'}</h2>
+          </div>
+          <Link to='/projects' className='group inline-flex items-center gap-3 font-mono text-[10px] uppercase tracking-[.12em] text-[#fff0d3] transition-colors hover:text-[#d2fc55]'>
+            {isSpanish ? 'Ver todos los proyectos' : 'View all projects'}
+            <ArrowUpRight className='size-4 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1' />
+          </Link>
+        </div>
+
+        {isLoading && featuredProjects.length === 0 ? (
+          <p className='font-mono text-xs text-[#8c887e]'>{isSpanish ? 'Cargando proyectos destacados…' : 'Loading featured projects…'}</p>
+        ) : featuredProjects.length > 0 ? (
+          <div className='grid gap-5 md:grid-cols-2 xl:grid-cols-3'>
+            {featuredProjects.map((project, index) => (
+              <article key={project.id} className='group flex min-w-0 flex-col border border-[#fff0d3]/15 bg-[#0c0c0b] transition-colors hover:border-[#d2fc55]/60'>
+                <Link to={`/projects/${project.id}`} className='block overflow-hidden border-b border-[#fff0d3]/15 bg-[#111]'>
+                  {project.imageUrl ? (
+                    <img src={project.imageUrl} alt={project.title} loading='lazy' className='aspect-[16/10] w-full object-cover opacity-80 transition duration-700 group-hover:scale-[1.035] group-hover:opacity-100' />
+                  ) : (
+                    <div className='flex aspect-[16/10] items-center justify-center font-mono text-4xl text-[#d2fc55]/60'>[ {String(index + 1).padStart(2, '0')} ]</div>
+                  )}
+                </Link>
+                <div className='flex flex-1 flex-col p-5 sm:p-6'>
+                  <div className='mb-4 flex items-center justify-between font-mono text-[9px] uppercase tracking-[.16em] text-[#8c887e]'>
+                    <span>PROJECT / {String(index + 1).padStart(2, '0')}</span>
+                    <span>{project.category}</span>
+                  </div>
+                  <h3 className='mb-3 text-2xl font-bold tracking-[-.045em] sm:text-3xl'>{project.title}</h3>
+                  <p className='mb-6 flex-1 text-sm leading-6 text-[#aaa498]'>{getProjectDescription(project, language)}</p>
+                  <div className='mb-6 flex flex-wrap gap-2'>
+                    {project.technologies.slice(0, 4).map(({ technology }) => (
+                      <span key={technology.name} className='border border-[#fff0d3]/15 px-2 py-1 font-mono text-[9px] text-[#d2fc55]'>{technology.name}</span>
+                    ))}
+                  </div>
+                  <Link to={`/projects/${project.id}`} className='inline-flex items-center gap-2 border-t border-[#fff0d3]/15 pt-4 font-mono text-[10px] uppercase tracking-[.12em] transition-colors hover:text-[#d2fc55]'>
+                    {isSpanish ? 'Ver caso de estudio' : 'Read case study'} <ArrowUpRight className='size-4' />
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <div className='border border-dashed border-[#fff0d3]/20 px-6 py-12 text-center'>
+            <p className='font-mono text-xs text-[#aaa498]'>
+              {isSpanish ? 'No hay proyectos destacados publicados en este momento.' : 'No featured projects are published right now.'}
+            </p>
+            <Link to='/projects' className='mt-4 inline-flex items-center gap-2 font-mono text-[10px] uppercase text-[#d2fc55]'>
+              {isSpanish ? 'Explorar catálogo' : 'Explore project archive'} <ArrowUpRight className='size-4' />
+            </Link>
+          </div>
+        )}
+      </section>
+
+      <section id='engineering' className='border-y border-[#fff0d3]/15 bg-[#0b0b0a]'>
+        <div className='mx-auto grid w-full max-w-[1600px] gap-14 px-5 py-24 sm:px-9 lg:grid-cols-[.8fr_1.2fr] lg:px-14 lg:py-32'>
+          <div>
+            <p className='mb-4 font-mono text-[10px] uppercase tracking-[.2em] text-[#d2fc55]'>02 / ENGINEERING</p>
+            <h2 className='max-w-xl text-5xl font-black leading-[.9] tracking-[-.07em] sm:text-7xl'>
+              {isSpanish ? <>Menos ruido.<br /><span className='text-[#d2fc55]'>Más sistema.</span></> : <>Less noise.<br /><span className='text-[#d2fc55]'>More system.</span></>}
+            </h2>
+            <p className='mt-7 max-w-md text-sm leading-7 text-[#aaa498]'>
+              {isSpanish
+                ? 'Me enfoco en entender el problema, definir límites claros y construir soluciones que puedan evolucionar sin perder mantenibilidad.'
+                : 'I focus on understanding the problem, defining clear boundaries and building solutions that can evolve without losing maintainability.'}
+            </p>
+            <div className='mt-8 border-l-2 border-[#ff5037] pl-4'>
+              <p className='font-mono text-[9px] uppercase tracking-[.16em] text-[#8c887e]'>{isSpanish ? 'EXPERIENCIA PROFESIONAL' : 'PROFESSIONAL EXPERIENCE'}</p>
+              <p className='mt-2 text-lg font-semibold'>{experience?.title ?? (isSpanish ? 'Backend & arquitectura' : 'Backend & architecture')}</p>
+              <p className='mt-1 text-xs text-[#aaa498]'>{experience?.company}</p>
+              <p className='mt-1 font-mono text-[9px] text-[#d2fc55]'>{experience?.period}</p>
+              {experience?.highlights?.[0] && <p className='mt-4 max-w-lg text-xs leading-6 text-[#aaa498]'>{experience.highlights[0]}</p>}
+            </div>
+          </div>
+
+          <div className='space-y-10'>
+            {skillGroups.slice(0, 4).map((group, index) => (
+              <div key={group.title} className='grid gap-3 border-b border-[#fff0d3]/15 pb-7 sm:grid-cols-[.65fr_1.35fr] sm:gap-8'>
+                <p className='font-mono text-[10px] uppercase tracking-[.14em] text-[#8c887e]'>0{index + 1} / {group.title}</p>
+                <div className='flex flex-wrap gap-x-4 gap-y-3'>
+                  {group.items.slice(0, 8).map((skill) => (
+                    <span key={skill} className='text-sm text-[#fff0d3] transition-colors hover:text-[#d2fc55]'>{skill}</span>
+                  ))}
+                </div>
+              </div>
+            ))}
+            <Link to='/stats' className='inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[.12em] text-[#d2fc55] hover:text-white'>
+              {isSpanish ? 'Ver actividad técnica' : 'View technical activity'} <ArrowUpRight className='size-4' />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section id='contact' className='mx-auto w-full max-w-[1600px] px-5 py-24 sm:px-9 lg:px-14 lg:py-36'>
+        <p className='mb-5 font-mono text-[10px] uppercase tracking-[.2em] text-[#d2fc55]'>03 / CONTACT</p>
+        <div className='grid gap-10 border-b border-[#fff0d3]/20 pb-12 lg:grid-cols-[1fr_auto] lg:items-end'>
+          <h2 className='max-w-5xl text-[clamp(3.4rem,9vw,9rem)] font-black leading-[.84] tracking-[-.085em]'>
+            {isSpanish ? <>¿QUÉ PODEMOS<br /><span className='text-[#d2fc55]'>CONSTRUIR?</span></> : <>WHAT CAN WE<br /><span className='text-[#d2fc55]'>BUILD NEXT?</span></>}
+          </h2>
+          <a href='mailto:albarrajuan5@gmail.com' className='inline-flex items-center gap-3 bg-[#d2fc55] px-6 py-4 font-mono text-xs font-bold uppercase tracking-[.12em] text-black transition-transform hover:-translate-y-1'>
+            {isSpanish ? 'Escríbeme' : 'Email me'} <ArrowUpRight className='size-5' />
+          </a>
+        </div>
+        <div className='flex flex-col justify-between gap-7 pt-7 sm:flex-row sm:items-center'>
+          <p className='max-w-md text-sm leading-6 text-[#aaa498]'>
+            {isSpanish ? 'Abierto a conversaciones sobre desarrollo backend, arquitectura de software e integración de IA.' : 'Open to conversations about backend development, software architecture and AI integrations.'}
+          </p>
+          <div className='flex flex-wrap gap-5 font-mono text-[10px] uppercase tracking-[.12em]'>
+            <a href='https://github.com/Albarracin-sg' target='_blank' rel='noreferrer' className='inline-flex items-center gap-2 hover:text-[#d2fc55]'><Github className='size-4' /> GitHub</a>
+            <a href='https://www.linkedin.com/in/juan-camilo-albarracin/' target='_blank' rel='noreferrer' className='inline-flex items-center gap-2 hover:text-[#d2fc55]'><Linkedin className='size-4' /> LinkedIn</a>
+            <a href='mailto:albarrajuan5@gmail.com' className='inline-flex items-center gap-2 hover:text-[#d2fc55]'><Mail className='size-4' /> Email</a>
+          </div>
+        </div>
+      </section>
+
+      <footer className='border-t border-[#fff0d3]/15 px-5 py-6 font-mono text-[9px] uppercase tracking-[.14em] text-[#8c887e] sm:px-9 lg:px-14'>
+        <div className='mx-auto flex w-full max-w-[1600px] flex-col justify-between gap-3 sm:flex-row'>
+          <span>JUAN CAMILO ALBARRACÍN © {new Date().getFullYear()}</span>
+          <span>{isSpanish ? 'Diseñado para explorar, construido para funcionar.' : 'Designed to explore. Built to work.'}</span>
+          <a href='#top' className='text-[#d2fc55] hover:text-white'>BACK TO TOP ↑</a>
+        </div>
+      </footer>
+    </main>
+  );
+}
