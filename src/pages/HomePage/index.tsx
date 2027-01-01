@@ -1,3 +1,4 @@
+import { ProjectDeck } from '@/components/ProjectDeck';
 import { useLocation } from 'react-router-dom';
 import { Companion } from '@/components/Companion';
 import { Cover } from '@/components/Cover';
@@ -175,7 +176,7 @@ export function HomePage() {
             </div>
           </div>
         ) : (
-          <Projects projects={carouselProjects} section={sections.PROJECTS} />
+          editorial ? <ProjectDeck projects={carouselProjects} /> : <Projects projects={carouselProjects} section={sections.PROJECTS} />
         )}
       </section>
 
