@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom';
 import { fetchPublicProjects, type PublicProject } from '@/shared/api/public';
 import { useLocalStorageSWR } from '@/shared/hooks/useLocalStorageSWR';
 import { useTheme } from '@/features/theme';
+import { usePageSeo } from '@/shared/seo/usePageSeo';
 import cvPdf from '@/assets/cv/JUAN_ALBARRACIN_CV.pdf';
 
 const glyphs = ' .,:;+=*#%@01{}[]<>/\\';
@@ -170,10 +171,27 @@ export function PortfolioPreviewPage() {
       | undefined;
   }, [i18n, language]);
 
+  usePageSeo({
+    title: 'Juan Camilo Albarracín — Backend Engineering & Applied AI',
+    description: isSpanish
+      ? 'Ingeniero de software enfocado en backend, sistemas distribuidos y aplicaciones de IA. Explora proyectos, decisiones de arquitectura y soluciones reales.'
+      : 'Software engineer focused on backend systems, distributed architecture and applied AI. Explore selected projects, engineering decisions and practical solutions.',
+    path: '/',
+    type: 'profile',
+    keywords: [
+      'Juan Camilo Albarracín',
+      'Backend Engineer',
+      'NestJS',
+      'TypeScript',
+      'Distributed Systems',
+      'Applied AI',
+      'Software Architecture',
+      'Colombia',
+    ],
+  });
+
   useEffect(() => {
-    document.title = isSpanish
-      ? 'Juan Camilo Albarracín — Ingeniería Backend e IA'
-      : 'Juan Camilo Albarracín — Backend Engineering & AI';
+    document.documentElement.lang = isSpanish ? 'es' : 'en';
   }, [isSpanish]);
 
   const toggleLanguage = () => {
