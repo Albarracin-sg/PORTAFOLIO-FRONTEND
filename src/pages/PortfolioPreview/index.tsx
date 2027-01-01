@@ -1,11 +1,13 @@
 import { ArrowDown, ArrowUpRight, Github, Linkedin, Mail, Menu, Moon, Sun } from 'lucide-react';
-import { useEffect, useMemo, useRef } from 'react';
-import type { CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { CSSProperties, FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { fetchPublicProjects, type PublicProject } from '@/shared/api/public';
 import { useLocalStorageSWR } from '@/shared/hooks/useLocalStorageSWR';
 import { useTheme } from '@/features/theme';
+import { sendContactMessage } from '@/shared/api/public';
+import { toast } from 'sonner';
 import { usePageSeo } from '@/shared/seo/usePageSeo';
 import cvPdf from '@/assets/cv/JUAN_ALBARRACIN_CV.pdf';
 
@@ -147,11 +149,13 @@ function getProjectDescription(project: PublicProject, language: string) {
 }
 
 export function PortfolioPreviewPage() {
-  const { i18n } = useTranslation();
+  const { i18n, t } = useTranslation();
   const { isDark, toggleTheme } = useTheme();
   const language = i18n.language.startsWith('es') ? 'es' : 'en';
   const isSpanish = language === 'es';
   const { data: projects, isLoading } = useLocalStorageSWR('public-projects-cache', fetchPublicProjects);
+  const [contactForm, setContactForm] = useState({ name: '', email: '', message: '' });
+  const [isSending, setIsSending] = useState(false);
 
   const featuredProjects = useMemo(
     () => (projects ?? []).filter((project) => project.isActive && project.featured).slice(0, 3),
@@ -196,6 +200,25 @@ export function PortfolioPreviewPage() {
 
   const toggleLanguage = () => {
     void i18n.changeLanguage(isSpanish ? 'en' : 'es');
+  };
+
+  const handleContactSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (isSending) return;
+
+    setIsSending(true);
+    try {
+      await sendContactMessage({
+        ...contactForm,
+        subject: isSpanish ? 'Consulta desde el portafolio' : 'Portfolio inquiry',
+      });
+      toast.success(t('contact.form.successMessage'));
+      setContactForm({ name: '', email: '', message: '' });
+    } catch {
+      toast.error(t('contact.form.errorMessage'));
+    } finally {
+      setIsSending(false);
+    }
   };
 
   return (
@@ -436,23 +459,70 @@ export function PortfolioPreviewPage() {
 
       <section id='contact' className='mx-auto w-full max-w-[1600px] px-5 py-24 sm:px-9 lg:px-14 lg:py-36'>
         <p className='mb-5 font-mono text-[10px] uppercase tracking-[.2em] text-[var(--portfolio-accent)]'>03 / CONTACT</p>
-        <div className='grid gap-10 border-b border-[var(--portfolio-border)] pb-12 lg:grid-cols-[1fr_auto] lg:items-end'>
-          <h2 className='max-w-5xl text-[clamp(3.4rem,9vw,9rem)] font-black leading-[.84] tracking-[-.085em]'>
-            {isSpanish ? <>¿QUÉ PODEMOS<br /><span className='text-[var(--portfolio-accent)]'>CONSTRUIR?</span></> : <>WHAT CAN WE<br /><span className='text-[var(--portfolio-accent)]'>BUILD NEXT?</span></>}
-          </h2>
-          <a href='mailto:albarrajuan5@gmail.com' className='inline-flex items-center gap-3 bg-[var(--portfolio-accent)] px-6 py-4 font-mono text-xs font-bold uppercase tracking-[.12em] text-[var(--portfolio-bg)] transition-transform hover:-translate-y-1'>
-            {isSpanish ? 'Escríbeme' : 'Email me'} <ArrowUpRight className='size-5' />
-          </a>
-        </div>
-        <div className='flex flex-col justify-between gap-7 pt-7 sm:flex-row sm:items-center'>
-          <p className='max-w-md text-sm leading-6 text-[var(--portfolio-muted)]'>
-            {isSpanish ? 'Abierto a conversaciones sobre desarrollo backend, arquitectura de software e integración de IA.' : 'Open to conversations about backend development, software architecture and AI integrations.'}
-          </p>
-          <div className='flex flex-wrap gap-5 font-mono text-[10px] uppercase tracking-[.12em]'>
-            <a href='https://github.com/Albarracin-sg' target='_blank' rel='noreferrer' className='inline-flex items-center gap-2 hover:text-[var(--portfolio-accent)]'><Github className='size-4' /> GitHub</a>
-            <a href='https://www.linkedin.com/in/juan-camilo-albarracin/' target='_blank' rel='noreferrer' className='inline-flex items-center gap-2 hover:text-[var(--portfolio-accent)]'><Linkedin className='size-4' /> LinkedIn</a>
-            <a href='mailto:albarrajuan5@gmail.com' className='inline-flex items-center gap-2 hover:text-[var(--portfolio-accent)]'><Mail className='size-4' /> Email</a>
+        <div className='grid gap-12 border-b border-[var(--portfolio-border)] pb-12 lg:grid-cols-[.9fr_1.1fr] lg:gap-20'>
+          <div>
+            <h2 className='max-w-5xl text-[clamp(3.4rem,9vw,8rem)] font-black leading-[.84] tracking-[-.085em]'>
+              {isSpanish ? <>¿QUÉ PODEMOS<br /><span className='text-[var(--portfolio-accent)]'>CONSTRUIR?</span></> : <>WHAT CAN WE<br /><span className='text-[var(--portfolio-accent)]'>BUILD NEXT?</span></>}
+            </h2>
+            <p className='mt-8 max-w-md text-sm leading-7 text-[var(--portfolio-muted)]'>
+              {isSpanish ? 'Cuéntame qué estás construyendo. Hablemos de backend, arquitectura de software o integración de IA.' : 'Tell me what you are building. Let’s talk backend, software architecture or AI integrations.'}
+            </p>
+            <a href='mailto:albarrajuan5@gmail.com' className='mt-7 inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[.12em] text-[var(--portfolio-accent)] hover:underline'>
+              <Mail className='size-4' /> albarrajuan5@gmail.com
+            </a>
+            <div className='mt-8 flex flex-wrap gap-5 font-mono text-[10px] uppercase tracking-[.12em]'>
+              <a href='https://github.com/Albarracin-sg' target='_blank' rel='noreferrer' className='inline-flex items-center gap-2 hover:text-[var(--portfolio-accent)]'><Github className='size-4' /> GitHub</a>
+              <a href='https://www.linkedin.com/in/juan-camilo-albarracin/' target='_blank' rel='noreferrer' className='inline-flex items-center gap-2 hover:text-[var(--portfolio-accent)]'><Linkedin className='size-4' /> LinkedIn</a>
+            </div>
           </div>
+
+          <form onSubmit={handleContactSubmit} className='border border-[var(--portfolio-border)] bg-[var(--portfolio-surface)] p-5 sm:p-7'>
+            <p className='mb-7 font-mono text-[10px] uppercase tracking-[.16em] text-[var(--portfolio-soft)]'>MESSAGE / 001</p>
+            <div className='grid gap-5 sm:grid-cols-2'>
+              <label className='block'>
+                <span className='mb-2 block font-mono text-[10px] uppercase tracking-[.12em] text-[var(--portfolio-muted)]'>{t('contact.form.name')}</span>
+                <input
+                  required
+                  autoComplete='name'
+                  value={contactForm.name}
+                  onChange={(event) => setContactForm((current) => ({ ...current, name: event.target.value }))}
+                  placeholder={t('contact.form.namePlaceholder')}
+                  className='w-full border border-[var(--portfolio-border)] bg-[var(--portfolio-bg)] px-4 py-3 text-sm text-[var(--portfolio-fg)] outline-none placeholder:text-[var(--portfolio-soft)] focus:border-[var(--portfolio-accent)]'
+                />
+              </label>
+              <label className='block'>
+                <span className='mb-2 block font-mono text-[10px] uppercase tracking-[.12em] text-[var(--portfolio-muted)]'>{t('contact.form.email')}</span>
+                <input
+                  required
+                  type='email'
+                  autoComplete='email'
+                  value={contactForm.email}
+                  onChange={(event) => setContactForm((current) => ({ ...current, email: event.target.value }))}
+                  placeholder={t('contact.form.emailPlaceholder')}
+                  className='w-full border border-[var(--portfolio-border)] bg-[var(--portfolio-bg)] px-4 py-3 text-sm text-[var(--portfolio-fg)] outline-none placeholder:text-[var(--portfolio-soft)] focus:border-[var(--portfolio-accent)]'
+                />
+              </label>
+            </div>
+            <label className='mt-5 block'>
+              <span className='mb-2 block font-mono text-[10px] uppercase tracking-[.12em] text-[var(--portfolio-muted)]'>{t('contact.form.message')}</span>
+              <textarea
+                required
+                rows={5}
+                value={contactForm.message}
+                onChange={(event) => setContactForm((current) => ({ ...current, message: event.target.value }))}
+                placeholder={t('contact.form.messagePlaceholder')}
+                className='w-full resize-y border border-[var(--portfolio-border)] bg-[var(--portfolio-bg)] px-4 py-3 text-sm text-[var(--portfolio-fg)] outline-none placeholder:text-[var(--portfolio-soft)] focus:border-[var(--portfolio-accent)]'
+              />
+            </label>
+            <button
+              type='submit'
+              disabled={isSending}
+              className='mt-6 inline-flex items-center gap-3 bg-[var(--portfolio-accent)] px-5 py-3 font-mono text-[10px] font-bold uppercase tracking-[.12em] text-[var(--portfolio-bg)] transition-transform hover:-translate-y-1 disabled:cursor-wait disabled:opacity-60'
+            >
+              {isSending ? t('contact.form.sending') : t('contact.form.send')}
+              <ArrowUpRight className='size-4' />
+            </button>
+          </form>
         </div>
       </section>
 
