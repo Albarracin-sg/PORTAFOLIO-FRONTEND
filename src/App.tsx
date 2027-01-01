@@ -4,7 +4,6 @@ import '@/i18n';
 import { RootLayout } from './app/layout/RootLayout';
 import { AdminLayout } from './app/layout/AdminLayout';
 import { RequireAdmin } from '@/features/admin/RequireAdmin';
-import { HomePage } from '@/pages/HomePage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import { AdminLoginPage } from '@/pages/Admin/LoginPage';
 import { AdminDashboardPage } from '@/pages/Admin/DashboardPage';
@@ -71,11 +70,6 @@ export default function App() {
     <>
       <ScrollToTop />
       <Routes>
-      <Route path="preview" element={
-        <Suspense fallback={<PageFallback />}>
-          <PortfolioPreviewPage />
-        </Suspense>
-      } />
       <Route path="admin/login" element={<AdminLoginPage />} />
       <Route
         path="admin"
@@ -127,6 +121,14 @@ export default function App() {
           </Suspense>
         } />
       </Route>
+      <Route
+        path="/"
+        element={
+          <Suspense fallback={<PageFallback />}>
+            <PortfolioPreviewPage />
+          </Suspense>
+        }
+      />
       <Route path="*" element={<RootLayout />}>
         <Route path="projects" element={
           <Suspense fallback={<PageFallback />}>
@@ -158,7 +160,6 @@ export default function App() {
             <BotChatPage />
           </Suspense>
         } />
-        <Route index element={<HomePage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
