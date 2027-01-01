@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUpRight, Github, Linkedin, Mail, Moon, Sun } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Github, Linkedin, Mail, Menu, Moon, Sun } from 'lucide-react';
 import { useEffect, useMemo, useRef } from 'react';
 import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -224,6 +224,17 @@ export function PortfolioPreviewPage() {
           <Link to='/blog' className='transition-colors hover:text-[var(--portfolio-accent)]'>{isSpanish ? 'Notas' : 'Notes'}</Link>
           <a href='#contact' className='transition-colors hover:text-[var(--portfolio-accent)]'>{isSpanish ? 'Contacto' : 'Contact'}</a>
         </nav>
+        <details className='relative md:hidden'>
+          <summary className='flex size-9 cursor-pointer list-none items-center justify-center rounded-full border border-[var(--portfolio-border)]' aria-label={isSpanish ? 'Abrir menú' : 'Open menu'}>
+            <Menu className='size-4' />
+          </summary>
+          <div className='absolute right-0 top-12 z-50 flex min-w-44 flex-col gap-4 border border-[var(--portfolio-border)] bg-[var(--portfolio-surface)] p-5 font-mono text-[10px] uppercase tracking-[.14em] shadow-xl'>
+            <a href='#work' className='hover:text-[var(--portfolio-accent)]'>{isSpanish ? 'Proyectos' : 'Work'}</a>
+            <a href='#engineering' className='hover:text-[var(--portfolio-accent)]'>{isSpanish ? 'Ingeniería' : 'Engineering'}</a>
+            <Link to='/blog' className='hover:text-[var(--portfolio-accent)]'>{isSpanish ? 'Notas' : 'Notes'}</Link>
+            <a href='#contact' className='hover:text-[var(--portfolio-accent)]'>{isSpanish ? 'Contacto' : 'Contact'}</a>
+          </div>
+        </details>
         <div className='flex items-center gap-4'>
           <button type='button' onClick={toggleTheme} className='inline-flex size-9 items-center justify-center rounded-full border border-[var(--portfolio-border)] text-[var(--portfolio-fg)] transition-colors hover:border-[var(--portfolio-accent)] hover:text-[var(--portfolio-accent)]' aria-label={isDark ? (isSpanish ? 'Cambiar a tema claro' : 'Switch to light theme') : (isSpanish ? 'Cambiar a tema oscuro' : 'Switch to dark theme')} title={isDark ? (isSpanish ? 'Tema claro' : 'Light theme') : (isSpanish ? 'Tema oscuro' : 'Dark theme')}>
             {isDark ? <Sun className='size-4' /> : <Moon className='size-4' />}
@@ -431,7 +442,7 @@ export function PortfolioPreviewPage() {
         <div className='mx-auto flex w-full max-w-[1600px] flex-col justify-between gap-3 sm:flex-row'>
           <span>JUAN CAMILO ALBARRACÍN © {new Date().getFullYear()}</span>
           <span>{isSpanish ? 'Diseñado para explorar, construido para funcionar.' : 'Designed to explore. Built to work.'}</span>
-          <a href='#top' className='text-[var(--portfolio-accent)] hover:text-white'>BACK TO TOP ↑</a>
+          <a href='#top' className='text-[var(--portfolio-accent)] hover:text-[var(--portfolio-fg)]'>BACK TO TOP ↑</a>
         </div>
       </footer>
     </main>
