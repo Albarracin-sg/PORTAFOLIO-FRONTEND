@@ -200,7 +200,10 @@ export default function About({ editorial }: AboutProps) {
         <div className="mx-auto max-w-5xl">
 
           {editorial ? <div className="listening">
-            <div data-stop="" />
+            <div className="music-art" aria-hidden="true">
+              <img src={skateDayImg} loading="lazy" alt="" className="dark:hidden" />
+              <img src={skateNightImg} loading="lazy" alt="" className="hidden dark:block" />
+            </div>
             <div>
               <h2>{about.title}</h2>
               <p className="intro">{i18n.language.startsWith('es')

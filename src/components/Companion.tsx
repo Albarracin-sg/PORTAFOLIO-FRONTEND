@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/features/theme';
 
 const { min, max, sin, cos, abs, sqrt, pow } = Math;
-const smooth = (v:number) => { const u = max(0,min(1,v)); return u*u*(3-2*u) };
 
 // Adapted from the pond character in Albarracin-sg/jardin, index.html (teatro).
 function createPainter(ctx:CanvasRenderingContext2D, dark:boolean) {
@@ -96,82 +95,49 @@ export function Companion(){
     const ctx=el.querySelector('canvas')!.getContext('2d');
     if(!ctx) return;
     const paint=createPainter(ctx,isDark);
-    const root=el.closest('main')!;
-    const stops=Array.from(root.querySelectorAll<HTMLElement>('[data-stop]'));
     const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-    let frame=0,timer=0,last=-1000,tap=-100,side=0,accent=false;
-    let positions:{x:number;y:number;size:number}[]=[];
-    function measure(){
-      positions=stops.map(node=>{
-        const rect=node.getBoundingClientRect();
-        return {x:rect.left+rect.width/2,y:rect.top+scrollY+rect.height/2,size:rect.width};
-      });
-      schedule();
+    let visible=false, timer=0, tap=-100, side=0, accent=false;
+
+    function render(){
+      window.clearTimeout(timer);
+      if(!visible || document.hidden) return;
+      const rect=el.getBoundingClientRect();
+      if(!rect.width) return;
+      const progress=max(-1,min(1, (innerHeight/2-rect.top-rect.height/2)/innerHeight));
+      const shift=reduce.matches ? 0 : progress*4;
+      // Keep all movement inside the layout box, including during resize.
+      ctx.canvas.style.transform='translateY('+shift+'%) scale(.92)';
+      paint(reduce.matches?0:performance.now()/1000,rect.width,side,tap,accent);
+      if(!reduce.matches) timer=window.setTimeout(render,62);
     }
-    function schedule(){
-      if(!frame && !document.hidden) frame=requestAnimationFrame(render);
-    }
-    function render(now:number){
-      frame=0;
-      if(!positions.length || document.hidden) return;
-      const h=innerHeight,w=document.documentElement.clientWidth;
-      const small=w<=760;
-      const base=small?86:min(132,max(100,w*.084));
-      const rail=base/2+10;
-      let size=base,x=rail,y=h-(small?100:125)-base/2;
-      let weight=0;
-      positions.forEach((p,i)=>{
-        const cy=p.y-scrollY;
-        const distance=abs(cy-h*.5);
-        const amount=i===0 && !small
-          ? 1-smooth(scrollY/(h*.68))
-          : 1-smooth((distance-h*.12)/(h*.30));
-        const t=reduce.matches ? +(amount>.65) : amount;
-        if(t<=0) return;
-        // Interpolate overlapping stops continuously instead of jumping between them.
-        size+=(min(p.size,h*.74)-size)*t;
-        x+=(p.x-x)*t;
-        y+=(cy-y)*t;
-        weight=max(weight,t);
-      });
-      const left=max(4,min(w-size-4,x-size/2));
-      const top=max(6,min(h-size-6,y-size/2));
-      el.style.width=size+'px';
-      el.style.transform='translate3d('+left+'px,'+top+'px,0)';
-      el.style.setProperty('--hit', weight>.04 && weight<.9 ? 'none' : 'auto');
-      el.classList.toggle('travelling',weight<.76);
-      if(now-last>=48 || reduce.matches){
-        paint(reduce.matches?0:now/1000,size,side,tap,accent);
-        last=now;
-      }
-      clearTimeout(timer);
-      if(!reduce.matches) timer=window.setTimeout(schedule,54);
-    }
-    function point(e:PointerEvent){
-      side=(e.clientX/innerWidth-.5)*2;
-      if(!reduce.matches) schedule();
+    function point(event:PointerEvent){
+      if(!visible || reduce.matches) return;
+      const rect=el.getBoundingClientRect();
+      side=max(-1,min(1,(event.clientX-rect.left)/rect.width*2-1));
     }
     function blink(){
       tap=reduce.matches?-100:performance.now()/1000;
-      accent=!accent;last=-1000;schedule();
+      accent=!accent;
+      render();
     }
-    const observer=new ResizeObserver(measure);
-    observer.observe(root);
-    stops.forEach(el=>observer.observe(el));
-    measure();
-    window.addEventListener('scroll',schedule,{passive:true});
+    const observer=new IntersectionObserver(([entry])=>{
+      visible=entry.isIntersecting;
+      render();
+    });
+    observer.observe(el);
+    const resize=new ResizeObserver(render);
+    resize.observe(el);
     window.addEventListener('pointermove',point,{passive:true});
-    window.addEventListener('resize',measure);
-    document.addEventListener('visibilitychange',schedule);
-    reduce.addEventListener('change',schedule);
+    document.addEventListener('visibilitychange',render);
+    reduce.addEventListener('change',render);
     el.addEventListener('click',blink);
     return ()=>{
-      observer.disconnect();clearTimeout(timer);cancelAnimationFrame(frame);
-      window.removeEventListener('scroll',schedule);
+      observer.disconnect();
+      resize.disconnect();
+      clearTimeout(timer);
       window.removeEventListener('pointermove',point);
-      window.removeEventListener('resize',measure);
-      document.removeEventListener('visibilitychange',schedule);
-      reduce.removeEventListener('change',schedule);
+      document.removeEventListener('visibilitychange',render);
+      reduce.removeEventListener('change',render);
       el.removeEventListener('click',blink);
     };
   },[isDark]);
