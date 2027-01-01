@@ -5,6 +5,7 @@ import { RootLayout } from './app/layout/RootLayout';
 import { AdminLayout } from './app/layout/AdminLayout';
 import { RequireAdmin } from '@/features/admin/RequireAdmin';
 import { NotFoundPage } from '@/pages/NotFoundPage';
+import { HomePage } from '@/pages/HomePage';
 import { AdminLoginPage } from '@/pages/Admin/LoginPage';
 import { AdminDashboardPage } from '@/pages/Admin/DashboardPage';
 import ScrollToTop from './components/ui/ScrollToTop';
@@ -130,6 +131,7 @@ export default function App() {
         }
       />
       <Route path="*" element={<RootLayout />}>
+        <Route path="classic" element={<HomePage />} />
         <Route path="projects" element={
           <Suspense fallback={<PageFallback />}>
             <AllProjectsPage />
