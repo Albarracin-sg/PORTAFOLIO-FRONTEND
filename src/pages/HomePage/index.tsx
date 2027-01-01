@@ -1,3 +1,5 @@
+import { useLocation } from 'react-router-dom';
+import { Cover } from '@/components/Cover';
 import { useEffect, useReducer } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, FolderGit2, GitBranch, Star, Users } from 'lucide-react';
@@ -51,7 +53,7 @@ function homeReducer(state: HomeState, action: HomeAction): HomeState {
 export function HomePage() {
   const { t } = useTranslation();
   const { isDark } = useTheme();
-  const scrollY = 0;
+  const editorial = useLocation().pathname === '/';
   const [state, dispatch] = useReducer(homeReducer, {
     sections: {},
     carouselProjects: [],
@@ -137,11 +139,11 @@ export function HomePage() {
     <>
       {/* ── Hero ── */}
       <section id="home">
-        <Hero scrollY={scrollY} section={sections.HERO} />
+        {editorial ? <Cover /> : <Hero section={sections.HERO} />}
       </section>
 
       {/* ── Spotify — mobile only ── */}
-      <section className="sm:hidden px-4 pt-6 pb-12">
+      <section className={editorial ? 'px-4 pt-10' : 'sm:hidden px-4 pt-6 pb-12'}>
         <div className="mx-auto max-w-sm">
           <SpotifyNowPlayingCard />
         </div>

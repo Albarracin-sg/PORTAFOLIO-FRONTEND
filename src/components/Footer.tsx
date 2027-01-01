@@ -11,7 +11,7 @@ interface FooterProps {
 const emailAddress = 'albarrajuan5@gmail.com';
 
 export default function Footer({ isDark, onPageChange, currentPage }: FooterProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   const navItems = [
     { key: 'home', label: t('nav.home') },
@@ -124,9 +124,13 @@ export default function Footer({ isDark, onPageChange, currentPage }: FooterProp
         <div className='mx-auto flex max-w-7xl flex-col gap-3 px-6 py-5 text-[10px] uppercase tracking-[.14em] text-zinc-500 sm:flex-row sm:items-center sm:justify-between sm:px-8 dark:text-zinc-500'>
           <span>© {new Date().getFullYear()} Juan Camilo Albarracín</span>
           <span>{t('footer.softwareEngineer')} · Colombia</span>
-          <button type='button' onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className='transition-colors hover:text-violet-600 dark:hover:text-violet-300'>Volver arriba ↑</button>
+          <button type='button' onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className='transition-colors hover:text-violet-600 dark:hover:text-violet-300'>{i18n.language.startsWith('es') ? 'Volver arriba' : 'Back to top'} ↑</button>
         </div>
       </div>
+      <a className="bridge" href="https://www.metmuseum.org/art/collection/search/53786">
+        <img src="/bridge.jpg" loading="lazy" alt="" />
+        <span>Fig. 02　/　Hokusai　·　The Met ↗</span>
+      </a>
     </footer>
   );
 }
