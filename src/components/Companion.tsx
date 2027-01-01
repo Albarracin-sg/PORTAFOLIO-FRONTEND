@@ -70,7 +70,7 @@ export function Companion(){
       const a=marks[n], b=marks[n+1];
       const start=n===0 ? Math.max(a.y,innerHeight*.5) : a.y;
       const t=clamp((center-start)/Math.max(1,b.y-start));
-      const u=motion.matches ? +(t>.5) : smooth(t);
+      const u=motion.matches ? +(t>.5) : smooth(clamp((t-.16)/.68));
       const mix=(x:number,y:number)=>x+(y-x)*u;
       const travel=Math.sin(Math.PI*u);
       const margin=Math.min(66,innerWidth*.06);
@@ -96,7 +96,7 @@ export function Companion(){
       for(let i=0;i<count;i++){
         const p=from[Math.floor(i*from.length/count)], q=to[Math.floor(i*to.length/count)];
         const point=u<.5?p:q;
-        const scatter=(travel*.065+burst*.165)*((i*47%101)/101);
+        const scatter=(travel*.027+burst*.165)*((i*47%101)/101);
         let px=mix(p.x,q.x)+scatter*Math.sin(i*7);
         let py=mix(p.y,q.y)+scatter*Math.cos(i*7);
         const dx=px-pointerX,dy=py-pointerY;
