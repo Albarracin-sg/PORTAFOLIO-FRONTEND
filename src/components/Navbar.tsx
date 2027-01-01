@@ -1,3 +1,4 @@
+import { useLocation } from 'react-router-dom';
 import { Menu } from "lucide-react";
 import { useEffect, useRef, useReducer } from "react";
 import { useAdminAuth } from "@/features/admin/AdminAuthProvider";
@@ -58,6 +59,7 @@ export default function Navbar({
   });
 
   const { isMobileMenuOpen, isVisible } = state;
+  const { pathname } = useLocation();
   const lastScrollY = useRef(0);
   const visibleAnchorY = useRef(0);
   const lockedScrollY = useRef(0);
@@ -155,7 +157,7 @@ const logoSizes = isDark ? "h-16 w-auto" : "h-14 w-auto";
     <>
       <nav
         className={`fixed inset-x-0 top-0 z-50 bg-background/95 dark:bg-transparent backdrop-blur supports-[backdrop-filter]:bg-background/80 dark:supports-[backdrop-filter]:bg-transparent transition-transform duration-300 ${
-          isVisible ? "translate-y-0" : "-translate-y-full"
+          pathname === '/' || isVisible ? "translate-y-0" : "-translate-y-full"
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
