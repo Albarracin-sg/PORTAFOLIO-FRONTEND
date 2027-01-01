@@ -24,7 +24,7 @@
 .cover-links a:last-child { padding:0; width:48px; justify-content:center }
 .cover-links a:hover { transform:translateY(-3px); border-color:var(--violet) }
 
-[data-edition] main { position:relative; overflow:clip; isolation:isolate }
+[data-edition] main { position:relative; overflow:clip }
 .cover-line { display:flex; justify-content:space-between; padding:18px 0 28px }
 .cover-line span:nth-child(2),.cover-line a:hover { color:var(--violet) }
 .portrait-stage { position:relative; width:100%; text-align:center; color:var(--violet) }
@@ -33,9 +33,16 @@
 .spark,.tag { position:absolute; font:italic 3vw Georgia,serif; transform:rotate(-14deg) }
 .spark { top:12%;left:2% }
 .tag { right:0;bottom:12%;transform:rotate(14deg) }
-.companion { position:absolute; left:0; top:0; width:0; aspect-ratio:1; z-index:4; padding:0; background:none; cursor:crosshair; touch-action:pan-y; border-radius:45%; transition:opacity .2s; }
-.companion img,.companion canvas { position:absolute; inset:0; width:100%;height:100%;object-fit:contain }
-.companion[data-loaded] img { visibility:hidden }
+.companion {
+  position:fixed; left:0; top:0; width:0; aspect-ratio:1; z-index:30;
+  padding:0; cursor:pointer; touch-action:pan-y; border-radius:50%;
+  background:transparent; pointer-events:none;
+}
+.companion canvas { display:block; width:100%; height:100%; cursor:pointer; pointer-events:var(--hit,auto); border-radius:48% }
+.companion.travelling canvas { filter:drop-shadow(0 0 2px var(--paper)) drop-shadow(0 0 4px var(--paper)); }
+.companion.travelling { background:radial-gradient(closest-side,var(--paper) 55%,transparent 100%); }
+
+
 [data-edition] main>section { scroll-margin-top:72px }
 [data-edition] main h2 { font-family:Georgia,serif; letter-spacing:-.055em; font-weight:400; color:var(--ink) }
 [data-edition] #about>section { padding-bottom:1rem }
@@ -53,19 +60,23 @@ main .resume:not(.interactive) summary { display:none }
 [data-edition] #stats>div>div:first-child p,[data-edition] #projects h2+p { display:none }
 [data-edition] #projects>section,[data-edition] #stats,[data-edition] #contact>section {padding-block:2rem}
 .bridge-credit {display:none}
-[data-edition]>footer { --night:#35186b; background:var(--night); color:#fff6df; isolation:isolate; border:none; padding-bottom:clamp(210px,34vw,740px); margin-top:4rem; }
-[data-edition]>footer :is(p,h2,a,span,button,div) {color:inherit;border-color:#fff6df42}
+[data-edition]>footer { --forest:#55268c; background:#fff; color:#32174c; isolation:isolate; border:none; padding-bottom:clamp(210px,34vw,740px); margin-top:4rem; }
+[data-edition]>footer :is(p,h2,a,span,button,div) {color:inherit;border-color:#55268c33}
 [data-edition]>footer>div:last-child { border:0 }
 [data-edition]>footer>div:nth-child(2) { border:none }
-[data-edition]>footer :is(a,button):hover {color:#e6c4ff;text-decoration:underline}
-[data-edition]>footer a>span.rounded-full { background:#fff6df; color:var(--night) }
+[data-edition]>footer :is(a,button):hover {color:#713cbb;text-decoration:underline}
+[data-edition]>footer a>span.rounded-full { background:var(--forest); color:white }
 [data-edition]>footer .bridge-credit {display:inline}
 [data-edition]>footer h2 {font-family:Georgia,serif;font-size:14px}
-[data-edition]>footer::after {
+[data-edition]>footer::before, [data-edition]>footer::after {
   content:""; position:absolute; inset:auto 0 0; height:clamp(210px,34vw,740px); pointer-events:none;
-  background:url('/bridge.jpg') center 54% / max(105%,365px) auto no-repeat;
-  filter:grayscale(1) contrast(1.85) brightness(1.2) invert(1) sepia(.28); mix-blend-mode:screen;
-  mask-image:linear-gradient(transparent 0%,#0003 9%,#000 26%);
+  z-index:-1;
+  mask-image:linear-gradient(transparent 0%,#000 24%);
+}
+[data-edition]>footer::before {background:var(--forest)}
+[data-edition]>footer::after {
+  background:#fff url('/bridge.jpg') center 54% / max(105%,365px) auto no-repeat;
+  filter:grayscale(1) contrast(1.8) brightness(1.18); mix-blend-mode:screen;
 }
 @media(max-width:960px) {
   .cover-links a { padding:0 13px; font-size:13px; gap:6px }
