@@ -135,68 +135,23 @@
     "technicalSkillGroups": [
       {
         "title": "Backend & Lenguajes",
-        "items": [
-          "Node.js",
-          "NestJS",
-          "Python",
-          "TypeScript",
-          "C#",
-          "Java",
-          "REST APIs",
-          "gRPC",
-          "WebSockets"
-        ]
+        "items": ["Node.js", "NestJS", "Python", "TypeScript", "C#", "Java", "REST APIs", "gRPC", "WebSockets"]
       },
       {
         "title": "Arquitectura",
-        "items": [
-          "Microservices",
-          "DDD",
-          "CQRS",
-          "Clean Architecture",
-          "Webhooks",
-          "Cron Jobs",
-          "Prisma",
-          "Entity Framework"
-        ]
+        "items": ["Microservices", "DDD", "CQRS", "Clean Architecture", "Webhooks", "Cron Jobs", "Prisma", "Entity Framework"]
       },
       {
         "title": "IA & MCP",
-        "items": [
-          "MCP (Model Context Protocol)",
-          "Tool Calling dinámico",
-          "Agentes",
-          "Orquestadores",
-          "OpenAI API",
-          "Anthropic API"
-        ]
+        "items": ["MCP (Model Context Protocol)", "Tool Calling dinámico", "Agentes", "Orquestadores", "OpenAI API", "Anthropic API"]
       },
       {
         "title": "Data · Infra · QA",
-        "items": [
-          "PostgreSQL",
-          "MySQL",
-          "Redis",
-          "Docker",
-          "GitHub Actions",
-          "CI/CD",
-          "Prometheus",
-          "Grafana",
-          "Jest",
-          "Cypress",
-          "Swagger",
-          "Linux (Arch, Ubuntu Server)"
-        ]
+        "items": ["PostgreSQL", "MySQL", "Redis", "Docker", "GitHub Actions", "CI/CD", "Prometheus", "Grafana", "Jest", "Cypress", "Swagger", "Linux (Arch, Ubuntu Server)"]
       },
       {
         "title": "Frontend (secundario)",
-        "items": [
-          "React",
-          "React Native",
-          "Next.js",
-          "Astro",
-          "Tailwind CSS"
-        ]
+        "items": ["React", "React Native", "Next.js", "Astro", "Tailwind CSS"]
       }
     ],
     "professionalExperienceItems": [
@@ -383,9 +338,7 @@
       "location": "Ubicación",
       "directEmail": "Email Directo"
     },
-    "social": {
-      "title": "Sígueme"
-    }
+    "social": { "title": "Sígueme" }
   },
   "floating": {
     "quickActions": "Acciones rápidas",
@@ -561,22 +514,16 @@
       "noActivity": "Sin actividad reciente"
     },
     "messages": {
-      "title": "Bandeja de Entrada",
+      "back": "Volver al Panel",
+      "inbox": "Bandeja de Entrada",
+      "title": "Mensajes",
       "subtitle": "Consultas recientes del formulario de contacto de tu portafolio.",
-      "contactInbox": "Bandeja de entrada",
-      "communication": "Comunicación",
-      "readerResponses": "Respuestas de lectores",
-      "filters": {
-        "from": "Desde",
-        "to": "Hasta",
-        "clear": "Limpiar"
-      },
-      "noMessages": "No se encontraron mensajes para este período.",
-      "emptyInbox": "Bandeja de entrada vacía.",
-      "pagination": {
-        "prev": "Anterior",
-        "next": "Siguiente"
-      }
+      "reset": "Reiniciar conversación",
+      "loading": "Cargando mensajes...",
+      "empty": "Todavía no hay mensajes.",
+      "received": "Recibido",
+      "content": "Contenido",
+      "reply": "Responder"
     },
     "bot": {
       "title": "Conversaciones del Bot",
@@ -633,13 +580,13 @@
         "fields": {
           "title": "Título",
           "category": "Categoría",
-          "status": "Estado",
-          "featured": "Proyecto Destacado",
-          "active": "Visible en el portafolio",
-          "kind": "Tipo de proyecto",
-          "publicProject": "Proyecto público",
-          "privateProject": "Proyecto privado",
-          "github": "Repositorio GitHub",
+           "status": "Estado",
+           "featured": "Proyecto Destacado",
+           "active": "Visible en el portafolio",
+           "kind": "Tipo de proyecto",
+           "publicProject": "Proyecto público",
+           "privateProject": "Proyecto privado",
+           "github": "Repositorio GitHub",
           "live": "Live Demo",
           "date": "Fecha de Lanzamiento",
           "techStack": "Stack Tecnológico (separado por comas)"
@@ -685,6 +632,24 @@
       "confirmDelete": "¿Estás seguro de que quieres eliminar este artículo?",
       "saved": "Artículo guardado correctamente",
       "deleted": "Artículo eliminado"
+    },
+    "messages": {
+      "title": "Bandeja de Entrada",
+      "subtitle": "Consultas recientes del formulario de contacto de tu portafolio.",
+      "contactInbox": "Bandeja de entrada",
+      "communication": "Comunicación",
+      "readerResponses": "Respuestas de lectores",
+      "filters": {
+        "from": "Desde",
+        "to": "Hasta",
+        "clear": "Limpiar"
+      },
+      "noMessages": "No se encontraron mensajes para este período.",
+      "emptyInbox": "Bandeja de entrada vacía.",
+      "pagination": {
+        "prev": "Anterior",
+        "next": "Siguiente"
+      }
     }
   }
 }
