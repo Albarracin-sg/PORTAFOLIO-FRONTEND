@@ -135,68 +135,23 @@
     "technicalSkillGroups": [
       {
         "title": "Backend & Languages",
-        "items": [
-          "Node.js",
-          "NestJS",
-          "Python",
-          "TypeScript",
-          "C#",
-          "Java",
-          "REST APIs",
-          "gRPC",
-          "WebSockets"
-        ]
+        "items": ["Node.js", "NestJS", "Python", "TypeScript", "C#", "Java", "REST APIs", "gRPC", "WebSockets"]
       },
       {
         "title": "Architecture",
-        "items": [
-          "Microservices",
-          "DDD",
-          "CQRS",
-          "Clean Architecture",
-          "Webhooks",
-          "Cron Jobs",
-          "Prisma",
-          "Entity Framework"
-        ]
+        "items": ["Microservices", "DDD", "CQRS", "Clean Architecture", "Webhooks", "Cron Jobs", "Prisma", "Entity Framework"]
       },
       {
         "title": "AI & MCP",
-        "items": [
-          "MCP (Model Context Protocol)",
-          "Dynamic tool calling",
-          "Agents",
-          "Orchestrators",
-          "OpenAI API",
-          "Anthropic API"
-        ]
+        "items": ["MCP (Model Context Protocol)", "Dynamic tool calling", "Agents", "Orchestrators", "OpenAI API", "Anthropic API"]
       },
       {
         "title": "Data · Infra · QA",
-        "items": [
-          "PostgreSQL",
-          "MySQL",
-          "Redis",
-          "Docker",
-          "GitHub Actions",
-          "CI/CD",
-          "Prometheus",
-          "Grafana",
-          "Jest",
-          "Cypress",
-          "Swagger",
-          "Linux (Arch, Ubuntu Server)"
-        ]
+        "items": ["PostgreSQL", "MySQL", "Redis", "Docker", "GitHub Actions", "CI/CD", "Prometheus", "Grafana", "Jest", "Cypress", "Swagger", "Linux (Arch, Ubuntu Server)"]
       },
       {
         "title": "Frontend (secondary)",
-        "items": [
-          "React",
-          "React Native",
-          "Next.js",
-          "Astro",
-          "Tailwind CSS"
-        ]
+        "items": ["React", "React Native", "Next.js", "Astro", "Tailwind CSS"]
       }
     ],
     "professionalExperienceItems": [
@@ -383,9 +338,7 @@
       "location": "Location",
       "directEmail": "Direct Email"
     },
-    "social": {
-      "title": "Follow me"
-    }
+    "social": { "title": "Follow me" }
   },
   "floating": {
     "quickActions": "Quick actions",
@@ -561,22 +514,16 @@
       "noActivity": "No recent activity"
     },
     "messages": {
-      "title": "Inbox",
-      "subtitle": "Recent submissions from your portfolio's contact form.",
-      "contactInbox": "Contact inbox",
-      "communication": "Communication",
-      "readerResponses": "Reader responses",
-      "filters": {
-        "from": "From",
-        "to": "To",
-        "clear": "Clear"
-      },
-      "noMessages": "No messages found for this period.",
-      "emptyInbox": "Empty inbox.",
-      "pagination": {
-        "prev": "Previous",
-        "next": "Next"
-      }
+      "back": "Back to Dashboard",
+      "inbox": "Inbox",
+      "title": "Messages",
+      "subtitle": "Recent queries from your portfolio contact form.",
+      "reset": "Reset conversation",
+      "loading": "Loading messages...",
+      "empty": "No messages yet.",
+      "received": "Received",
+      "content": "Content",
+      "reply": "Reply"
     },
     "bot": {
       "title": "Bot Conversations",
@@ -633,13 +580,13 @@
         "fields": {
           "title": "Title",
           "category": "Category",
-          "status": "Status",
-          "featured": "Featured Project",
-          "active": "Visible in portfolio",
-          "kind": "Project type",
-          "publicProject": "Public project",
-          "privateProject": "Private project",
-          "github": "GitHub Repository",
+           "status": "Status",
+           "featured": "Featured Project",
+           "active": "Visible in portfolio",
+           "kind": "Project type",
+           "publicProject": "Public project",
+           "privateProject": "Private project",
+           "github": "GitHub Repository",
           "live": "Live Demo",
           "date": "Release Date",
           "techStack": "Tech Stack (comma separated)"
@@ -685,6 +632,24 @@
       "confirmDelete": "Are you sure you want to delete this article?",
       "saved": "Article saved successfully",
       "deleted": "Article deleted"
+    },
+    "messages": {
+      "title": "Inbox",
+      "subtitle": "Recent submissions from your portfolio's contact form.",
+      "contactInbox": "Contact inbox",
+      "communication": "Communication",
+      "readerResponses": "Reader responses",
+      "filters": {
+        "from": "From",
+        "to": "To",
+        "clear": "Clear"
+      },
+      "noMessages": "No messages found for this period.",
+      "emptyInbox": "Empty inbox.",
+      "pagination": {
+        "prev": "Previous",
+        "next": "Next"
+      }
     }
   }
 }
