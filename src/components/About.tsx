@@ -1,3 +1,4 @@
+import { SpotifyNowPlayingCard } from './SpotifyNowPlayingCard';
 import { memo, useEffect, useMemo, useRef, useReducer, useState, type PointerEvent } from "react";
 import { Briefcase, GraduationCap, MapPin, ArrowRight, Code2, Brain } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -6,6 +7,7 @@ import skateDayImg from "@/assets/about/skate-day.png";
 import skateNightImg from "@/assets/about/skate-nitgh.png";
 
 interface AboutProps {
+  editorial?: boolean;
   section?: { id: string; type: string; content: Record<string, unknown> };
 }
 
@@ -138,7 +140,7 @@ const SkillMarquee = memo(function SkillMarquee({ groups }: { groups: SkillGroup
   );
 });
 
-export default function About(_props: AboutProps) {
+export default function About({ editorial }: AboutProps) {
   const { t } = useTranslation();
   const about = useMemo(() => t("about", { returnObjects: true }) as AboutDictionary, [t]);
   const technicalSkillGroups = useMemo(() => about.technicalSkillGroups ?? [], [about]);
@@ -197,7 +199,14 @@ export default function About(_props: AboutProps) {
 
         <div className="mx-auto max-w-5xl">
 
-          {/* HEADER */}
+          {editorial ? <div className="listening">
+            <div data-stop="" />
+            <div>
+              <h2>{about.title}</h2>
+              <p>{about.bio}</p>
+              <SpotifyNowPlayingCard />
+            </div>
+          </div> : (
           <div className="mx-auto mb-36 max-w-4xl text-center fu1">
             <h2 className="text-5xl font-semibold tracking-tight text-zinc-900 dark:text-white sm:text-6xl">
               {about.title}
@@ -221,6 +230,7 @@ export default function About(_props: AboutProps) {
             />
           </div>
 
+          )}
           {/* SKILLS MARQUEE */}
           <div className="mb-36 fu2">
             <SectionLabel icon={<Code2 className="size-3.5" />} label={about.technicalSkills} />
@@ -229,6 +239,8 @@ export default function About(_props: AboutProps) {
             </div>
           </div>
 
+          <details className="resume" open={!editorial}>
+            <summary>{about.professionalExperience} &amp; {about.education}</summary>
           {/* SOFT SKILLS */}
           <div className="mb-36 fu3">
             <SectionLabel icon={<Brain className="size-3.5" />} label={about.softSkillsTitle} />
@@ -371,6 +383,7 @@ export default function About(_props: AboutProps) {
             </section>
 
           </div>
+          </details>
         </div>
       </section>
     </>

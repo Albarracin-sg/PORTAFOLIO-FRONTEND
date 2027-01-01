@@ -1,4 +1,5 @@
 import { useLocation } from 'react-router-dom';
+import { Companion } from '@/components/Companion';
 import { Cover } from '@/components/Cover';
 import { useEffect, useReducer } from 'react';
 import { Link } from 'react-router-dom';
@@ -138,24 +139,20 @@ export function HomePage() {
   return (
     <>
       {/* ── Hero ── */}
+      {editorial && <Companion />}
       <section id="home">
         {editorial ? <Cover /> : <Hero section={sections.HERO} />}
       </section>
 
-      {/* ── Spotify — mobile only ── */}
-      <section className={editorial ? 'px-4 pt-10' : 'sm:hidden px-4 pt-6 pb-12'}>
-        <div className="mx-auto max-w-sm">
-          <SpotifyNowPlayingCard />
-        </div>
-      </section>
-
-      {/* ── About ── */}
+      {!editorial && <section className="sm:hidden px-4 pt-6 pb-12">
+        <div className="mx-auto max-w-sm"><SpotifyNowPlayingCard /></div>
+      </section>}
       <section id="about">
-        <About />
+        <About editorial={editorial} />
       </section>
 
       {/* ── Separador About → Projects ── */}
-      <div className="py-8 sm:py-16" />
+      {editorial ? <Trail /> : <div className="py-8 sm:py-16" />}
 
       {/* ── Projects ── */}
       <section id="projects">
@@ -183,7 +180,7 @@ export function HomePage() {
       </section>
 
       {/* ── Separador Projects → Statistics ── */}
-      <div className="py-8 sm:py-16" />
+      {editorial ? <Trail /> : <div className="py-8 sm:py-16" />}
 
       <section id="stats" className="px-4 py-16 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-7xl">
@@ -230,7 +227,7 @@ export function HomePage() {
       </section>
 
       {/* ── Separador Statistics → Blog ── */}
-      <div className="py-8 sm:py-16" />
+      {editorial ? <Trail /> : <div className="py-8 sm:py-16" />}
 
       {/* ── Blog Preview ── */}
       <section id="blog">
@@ -238,7 +235,7 @@ export function HomePage() {
       </section>
 
       {/* ── Separador Blog → Contact ── */}
-      <div className="py-8 sm:py-16" />
+      {editorial ? <Trail /> : <div className="py-8 sm:py-16" />}
 
       {/* ── Contact ── */}
       <section id="contact">
@@ -246,7 +243,16 @@ export function HomePage() {
       </section>
 
       {/* ── Espacio antes del footer ── */}
-      <div className="py-8 sm:py-16" />
+      {!editorial && <div className="py-8 sm:py-16" />}
     </>
   );
+}
+
+function Trail(){
+  return <div className="trail" aria-hidden="true">
+    <svg viewBox="0 0 1200 180" preserveAspectRatio="none">
+      <path d="M-20 120 C120 178 180 4 320 95 S470 180 450 93 S362 93 445 118 S590 40 658 60 S825 176 916 92 Q1050 -6 1230 82" />
+    </svg>
+    <div data-stop="" />
+  </div>
 }
