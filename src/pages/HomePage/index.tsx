@@ -140,7 +140,6 @@ export function HomePage() {
   return (
     <>
       {/* ── Hero ── */}
-      {editorial && <Companion />}
       <section id="home">
         {editorial ? <Cover /> : <Hero section={sections.HERO} />}
       </section>
@@ -250,10 +249,10 @@ export function HomePage() {
 }
 
 function Trail(){
-  return <div className="trail" aria-hidden="true">
-    <svg viewBox="0 0 1200 180" preserveAspectRatio="none">
+  return <div className="trail">
+    <svg aria-hidden="true" viewBox="0 0 1200 180" preserveAspectRatio="none">
       <path d="M-20 120 C120 178 180 4 320 95 S470 180 450 93 S362 93 445 118 S590 40 658 60 S825 176 916 92 Q1050 -6 1230 82" />
     </svg>
-    <div data-stop="" />
+    <Companion />
   </div>
 }

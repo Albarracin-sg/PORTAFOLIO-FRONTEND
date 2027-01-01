@@ -1,3 +1,4 @@
+import { Companion } from './Companion';
 import { ArrowDown, ArrowUpRight, CodeXml, Download, Github } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import cvPdf from '@/assets/cv/JUAN_ALBARRACIN_CV.pdf';
@@ -29,7 +30,7 @@ export function Cover() {
           </div>
         </div>
         <div className="portrait-stage">
-          <div data-stop="" />
+          <Companion />
           <span className="spark" aria-hidden="true">✳</span>
           <span className="tag" aria-hidden="true">{'{ }'}</span>
           <small>{es ? 'Toca el ojo o desplázate ↓' : 'Tap the eye or scroll ↓'}</small>
