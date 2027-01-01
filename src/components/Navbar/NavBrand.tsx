@@ -12,7 +12,7 @@ export function NavBrand({ logo, onClick, className = "h-14 w-auto" }: NavBrandP
       <Link
         to="/"
         onClick={onClick}
-        className="cursor-pointer bg-transparent border-none p-0 block"
+        className="brand-character cursor-pointer bg-transparent border-none p-0 block"
       >
         <img src={logo} alt="Juan Albarracín" className={className} />
       </Link>
