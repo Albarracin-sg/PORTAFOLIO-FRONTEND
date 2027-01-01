@@ -34,7 +34,7 @@ export function ProjectDeck({ projects }: {projects: Project[]}) {
         <Link to="/projects">{t('projects.allProjects')} <ArrowRight size={16}/></Link>
       </div>
       {current && <div className="work-show">
-        <div className="work-pile"
+        <div className="work-pile" data-count={Math.min(count,3)}
           onTouchStart={e=>{start.current=e.touches[0].clientX}}
           onTouchEnd={e=>{
             if(start.current===null) return;
@@ -44,7 +44,14 @@ export function ProjectDeck({ projects }: {projects: Project[]}) {
           }}>
           {Array.from({length:Math.min(count,3)},(_,depth)=>{
             const project=projects[(active+depth)%count];
-            return <article key={project.id} data-depth={depth} aria-hidden={depth!==0}>
+            return <article key={project.id} data-depth={depth}>
+              {depth>0 && <button className="peek" type="button" onClick={()=>shift(depth)}>
+                {project.image && <img alt="" src={project.image} onError={event=>{event.currentTarget.hidden=true}}/>}
+                <small>{number((active+depth)%count+1)}</small>
+                <strong>{project.name}</strong>
+                <ArrowUpRight size={18}/>
+              </button>}
+              {!depth && <>
               <div className="work-art">
                 <span aria-hidden="true">{project.name.slice(0,2).toUpperCase()}</span>
                 {project.image && <img src={project.image} alt="" onError={e=>{e.currentTarget.hidden=true}}/>}
@@ -60,6 +67,7 @@ export function ProjectDeck({ projects }: {projects: Project[]}) {
                   {project.liveUrl && <a href={project.liveUrl} target="_blank" rel="noreferrer">Demo ↗</a>}
                 </div>}
               </div>
+              </>}
             </article>
           })}
         </div>

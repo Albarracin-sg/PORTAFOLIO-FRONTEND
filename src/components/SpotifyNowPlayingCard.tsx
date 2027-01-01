@@ -1,3 +1,4 @@
+import { API_BASE_URL } from '@/shared/api/http';
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, RefreshCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -72,7 +73,7 @@ export function SpotifyNowPlayingCard() {
         if (!document.hidden) {
           loadTrack();
         }
-      }, 60_000);
+      }, 25_000);
     };
 
     const stopPolling = () => {
@@ -119,6 +120,7 @@ export function SpotifyNowPlayingCard() {
     <div className="song-meta" aria-live="polite">
       <small>Spotify</small>
       <strong>{song?.name || label}</strong>
+      {error && <span><a className="service-link" href={API_BASE_URL+'/public/spotify/now-playing'} target="_blank" rel="noreferrer">{es?'Estado del servicio':'Service status'} ↗</a></span>}
       {song && <span>{song.artists} · {label}</span>}
       {playing && <progress value={progress} max={100} aria-label={es?'Progreso':'Progress'}/>}
     </div>

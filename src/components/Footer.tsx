@@ -123,7 +123,6 @@ export default function Footer({ isDark, onPageChange, currentPage }: FooterProp
       <div className='border-t border-zinc-200 dark:border-white/10'>
         <div className='mx-auto flex max-w-7xl flex-col gap-3 px-6 py-5 text-[10px] uppercase tracking-[.14em] text-zinc-500 sm:flex-row sm:items-center sm:justify-between sm:px-8 dark:text-zinc-500'>
           <span>© {new Date().getFullYear()} Juan Camilo Albarracín</span>
-          <a className="bridge-credit" href="https://www.metmuseum.org/art/collection/search/53786">Hokusai · The Met ↗</a>
           <span>{t('footer.softwareEngineer')} · Colombia</span>
           <button type='button' onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className='transition-colors hover:text-violet-600 dark:hover:text-violet-300'>{i18n.language.startsWith('es') ? 'Volver arriba' : 'Back to top'} ↑</button>
         </div>
