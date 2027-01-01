@@ -27,7 +27,7 @@ export default function Footer({ isDark, onPageChange, currentPage }: FooterProp
       await navigator.clipboard.writeText(emailAddress);
       toast.success(t('footer.emailCopied'));
     } catch {
-      toast.error('No se pudo copiar el correo.');
+      toast.error(t('footer.emailCopyFailed'));
     }
   };
 
@@ -124,7 +124,7 @@ export default function Footer({ isDark, onPageChange, currentPage }: FooterProp
         <div className='mx-auto flex max-w-7xl flex-col gap-3 px-6 py-5 text-[10px] uppercase tracking-[.14em] text-zinc-500 sm:flex-row sm:items-center sm:justify-between sm:px-8 dark:text-zinc-500'>
           <span>© {new Date().getFullYear()} Juan Camilo Albarracín</span>
           <span>{t('footer.softwareEngineer')} · Colombia</span>
-          <button type='button' onClick={() => onPageChange('home')} className='transition-colors hover:text-violet-600 dark:hover:text-violet-300'>Volver arriba ↑</button>
+          <button type='button' onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className='transition-colors hover:text-violet-600 dark:hover:text-violet-300'>Volver arriba ↑</button>
         </div>
       </div>
     </footer>
