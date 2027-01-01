@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - develop
+      - 'redesign/**'
   pull_request:
     branches:
       - main
