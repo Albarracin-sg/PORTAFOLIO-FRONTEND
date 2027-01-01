@@ -50,7 +50,7 @@ export function ProjectDeck({ projects }: {projects: Project[]}) {
                 {project.image && <img src={project.image} alt="" onError={e=>{e.currentTarget.hidden=true}}/>}
               </div>
               <div className="work-info">
-                <div>{project.technologies.slice(0,4).join('  /  ')}</div>
+                <div>{Array.from(new Set(project.technologies.map(name=>name.toUpperCase()))).slice(0,4).join('  /  ')}</div>
                 <h3>{project.name}</h3>
                 {!depth && <p>{typeof description==='string' ? description :
                   (es?description?.es:description?.en)||description?.es||description?.en}</p>}
