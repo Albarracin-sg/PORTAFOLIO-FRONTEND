@@ -166,7 +166,6 @@ const logoSizes = isDark ? "h-16 w-auto" : "h-14 w-auto";
 
             <NavLinks items={navItems} currentPage={currentPage} />
 
-            {pathname === '/' && <span className="pet-dock" aria-hidden="true" />}
             <DesktopActions
               isDark={isDark}
               onThemeToggle={onThemeToggle}

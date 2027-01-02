@@ -1,3 +1,4 @@
+import { ContentError } from '@/components/ContentError';
 import { useEffect, useCallback, useMemo, useState } from "react";
 import { useParams, useNavigate, Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -104,7 +105,7 @@ export function BlogDetailPage() {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
 
-  const { data: article, isLoading } = useLocalStorageSWR<BlogArticleDetail | null>(
+  const { data: article, isLoading, error } = useLocalStorageSWR<BlogArticleDetail | null>(
     slug ? `blog-article-${slug}` : "blog-article-empty",
     useCallback(() => (slug ? fetchBlogArticleBySlug(slug) : Promise.resolve(null)), [slug]),
   );
@@ -127,11 +128,6 @@ export function BlogDetailPage() {
     }
   }, [slug, navigate]);
 
-  useEffect(() => {
-    if (!isLoading && !article && slug) {
-      navigate("/blog", { replace: true });
-    }
-  }, [isLoading, article, slug, navigate]);
 
   useEffect(() => {
     if (article?.projectId) {
@@ -204,7 +200,7 @@ export function BlogDetailPage() {
   usePrerenderReady(!isLoading && !!article, 250);
 
   if (isLoading) return <BlogDetailSkeleton />;
-  if (!article) return null;
+  if (!article) return <ContentError error={error} />;
 
   return (
     <div className="min-h-screen pt-28 pb-24 selection:bg-violet-500/30">

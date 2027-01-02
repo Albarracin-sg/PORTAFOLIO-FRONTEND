@@ -118,7 +118,33 @@
 
 <body>
   <div id="initial-loader" aria-hidden="true">
-    <img src="/src/assets/looading.png" alt="" width="320" height="320" />
+    <pre>                         oo
+                         x*
+                        *#%*
+                        %#%o
+          +            %x%x=x            x
+           =%@#       +=oox+=+       %@*o
+            x*##=x    o+oxx*+o    o=*@**
+       ***  %*oo*~o=**%o%x%@xxxxxx+ooo@%  %*%
+      *@*%*  +*%#%*x*@*@%**@@*%**%*%*%o  %*%*%
+      %*%@%  *@**#%%*%@%x=o*##%x@*@*%@*  *@*%@
+      *% ** *@*%@%##*ox%o+~o**o*%#*%**@% ** *@
+     *** @%*@* *%%##o+xoooo~oxx=%*#** %*%*% *#%
+   %***% @*@*o*@*#*%x+~=xx=o+=o*ox#%@%~%*** *%*%*
+  **@*%#%#%*=*@*#@@@      @@    @@@@%**~**@x**%@%*
+ *#%@%*%@@*%=%*#*@@@    @@@@    @@@%%**o*%*@*@*@*@*
+ *%***%* %%x%@%***%xxxxox*#xxooo%#*x**%*ox# %#*#%@%
+  #*#*@%    *%x**@*x*%=====*=+o%*@%xo%*%    *@*@*@
+  **@*%*    @*xx*#%**#%ooo*xxx%x###=xx%*    %*%*%*
+  *@* #% *#%#%***%***%*#%%%#%**@#@*%***%   @@  %#%
+  *#%**@***  *%#@#%*@@@%%##*#@@***%****  @@@@@@***
+  *@  ***@*%***o*%#@*%o@*#*o#**@*%**o*=* @@@@@@ *%
+  *#%*@* *%x@@%*@*%   +xxxx+x=   **@%*#%%   @@@*%*
+  *%*%    x%*%#%*      =ox==+      **%*%%@@@@@**#%
+   *%*@*%*%*@*%        +*x*x=        *@*%****@%**
+      *%**#%*           %%%@           %*@#@*%
+                         *#
+                         oo</pre>
   </div>
   <div id="root">
     <main style="max-width:960px;margin:0 auto;padding:48px 20px;font-family:Roboto,system-ui,sans-serif;line-height:1.6;color:#18181b">
@@ -133,11 +159,11 @@
     html.dark #root > div { background: #09090b !important; }
     /* Static semantic content is for crawlers. Keep it hidden until React owns #root. */
     #root:not(.is-app-ready) { visibility: hidden; }
-    #initial-loader { position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#fafafa;pointer-events:none;animation:boot-loader-exit .2s ease 3s forwards; }
-    html.dark #initial-loader { background:#09090b; }
-    #initial-loader img { width:min(58vw,320px);height:auto;animation:boot-loader-pulse 1.4s ease-in-out infinite; }
-    @keyframes boot-loader-pulse { 50% { transform:scale(.94);opacity:.72; } }
-    @keyframes boot-loader-exit { to { opacity:0;visibility:hidden; } }
+    #initial-loader { position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#fcfaff;color:#5310b4;pointer-events:none; }
+    html.dark #initial-loader { background:#110e19;color:#cfacff; }
+    #initial-loader pre {margin:0;font:bold clamp(5px,1.6vw,7px)/1 monospace;white-space:pre;animation:boot-breathe 1.6s ease-in-out infinite}
+    @keyframes boot-breathe {50%{transform:translateY(-5px) rotate(-4deg)}}
+    @media(prefers-reduced-motion:reduce){#initial-loader pre{animation:none}}
   </style>
   <script type="module" src="/src/main.tsx"></script>
 </body>
