@@ -118,7 +118,7 @@ export function Companion(){
       const slot=dock!.getBoundingClientRect();
       const w=document.documentElement.clientWidth;
       const h=innerHeight;
-      const wide=w>=1360 && h>=580;
+      const wide=w>=1280 && h>=580;
       const progress=clamp(scrollY/max(1,document.documentElement.scrollHeight-h));
       const wave=reduce.matches?0:sin(progress*4*Math.PI);
       const center=box.top+box.width/2;

@@ -55,7 +55,7 @@ main .resume:not(.interactive) summary { display:none }
 .trail { position:relative; display:grid; place-items:center; width:100%; margin:1rem auto; pointer-events:none }
 .trail svg { width:100%; height:82%; position:absolute; inset:9% 0; fill:none; stroke:var(--violet); opacity:.42; stroke-dasharray:4 9;stroke-linecap:round;stroke-width:1.5 }
 .trail {height:clamp(90px,9vw,150px)}
-@media(min-width:1360px){.trail {height:180px}}
+@media(min-width:1280px){.trail {height:180px}}
 [data-edition] #stats>div>div:first-child p,[data-edition] #projects h2+p { display:none }
 [data-edition] #projects>section,[data-edition] #stats,[data-edition] #contact>section {padding-block:2rem}
 [data-edition]>footer {
@@ -243,7 +243,7 @@ main .resume:not(.interactive) summary { display:none }
   .pet-dock {width:44px}
   [data-edition] .pill-rail a {padding-inline:6px}
 }
-@media(min-width:1360px) and (min-height:580px){.pet-dock{position:absolute;right:0}}
+
 @media(prefers-reduced-motion:no-preference){
   .brand-face {transition:rotate .35s ease}
   [data-edition]>nav:has(button:hover) .brand-face {rotate:9deg}
