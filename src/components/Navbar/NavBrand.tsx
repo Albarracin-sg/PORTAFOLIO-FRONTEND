@@ -1,5 +1,15 @@
 import { Link } from "react-router-dom";
 
+// A new tap must replay the wink even while the hover animation is active.
+export function wink(link: HTMLAnchorElement) {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const lid = link.querySelector('.brand-blink');
+  lid?.animate([
+    { opacity: 0 }, { opacity: 1, offset: 0.12 },
+    { opacity: 1, offset: 0.65 }, { opacity: 0 }
+  ], { duration: 520, easing: 'ease-in-out' });
+}
+
 interface NavBrandProps {
   logo: string;
   onClick: () => void;
@@ -11,7 +21,10 @@ export function NavBrand({ logo, onClick, className = "h-14 w-auto" }: NavBrandP
     <div className="flex-shrink-0">
       <Link
         to="/"
-        onClick={onClick}
+        onClick={event => {
+          wink(event.currentTarget);
+          onClick();
+        }}
         className="brand-character cursor-pointer bg-transparent border-none p-0 block"
       >
         <Avatar logo={logo} className={className} />

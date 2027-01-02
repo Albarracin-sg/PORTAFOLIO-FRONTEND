@@ -156,7 +156,7 @@
   </div>
   <noscript><style>#initial-loader{display:none!important}</style></noscript>
   <style>
-    html.dark #root > div { background: #09090b !important; }
+    html.dark #root > div:not([data-edition]) { background: #09090b; }
     /* Static semantic content is for crawlers. Keep it hidden until React owns #root. */
     #root:not(.is-app-ready) { visibility: hidden; }
     #initial-loader { position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#fcfaff;color:#5310b4;pointer-events:none; }
