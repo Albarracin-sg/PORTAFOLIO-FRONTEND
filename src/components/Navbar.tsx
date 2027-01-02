@@ -164,9 +164,9 @@ const logoSizes = isDark ? "h-16 w-auto" : "h-14 w-auto";
           <div className="flex items-center justify-between h-18 min-h-[4.5rem]">
             <NavBrand logo={activeLogo} onClick={() => scrollToSection("home")} className={logoSizes} />
 
-            {pathname === '/' && <span className="nav-signature md:hidden" aria-hidden="true">Juan <i>Camilo</i></span>}
             <NavLinks items={navItems} currentPage={currentPage} />
 
+            {pathname === '/' && <span className="pet-dock" aria-hidden="true" />}
             <DesktopActions
               isDark={isDark}
               onThemeToggle={onThemeToggle}

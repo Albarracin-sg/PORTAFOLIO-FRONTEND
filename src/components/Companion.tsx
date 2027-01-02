@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '@/features/theme';
@@ -54,7 +55,7 @@ for(let q=-.011;q<.012;q+=.008)put(.702+(r+q)*cos(a),.297+lev+(r+q)*sin(a),2.9)}
   return (time:number, width:number, gaze:number, tap:number, accent:boolean) => {
     side=gaze;
     impulse=tap;
-    const density=width>340?142:width>180?94:60;
+    const density=width>340?142:width>180?94:width>95?60:38;
     if(cols!==density){
       cols=density;
       rows=Math.round(cols/1.65);
@@ -86,62 +87,183 @@ for(let q=-.011;q<.012;q+=.008)put(.702+(r+q)*cos(a),.297+lev+(r+q)*sin(a),2.9)}
   };
 }
 
+const clamp = (n:number, low=0, high=1) => max(low,min(n,high));
+const ease = (n:number) => n*n*(3-2*n);
+const mix = (a:number,b:number,t:number) => a+(b-a)*t;
+
 export function Companion(){
   const ref=useRef<HTMLButtonElement>(null);
+  const stage=useRef<HTMLDivElement>(null);
   const { isDark }=useTheme();
   const { i18n }=useTranslation();
+  const accent=useRef(false);
+
   useEffect(()=>{
     const el=ref.current!;
-    const ctx=el.querySelector('canvas')!.getContext('2d');
-    if(!ctx) return;
+    const home=stage.current!;
+    const dock=document.querySelector<HTMLElement>('.pet-dock');
+    const canvas=el.querySelector('canvas')!;
+    const ctx=canvas.getContext('2d');
+    if(!ctx || !dock) return;
     const paint=createPainter(ctx,isDark);
     const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-    let visible=false, timer=0, tap=-100, side=0, accent=false;
+    const trails=Array.from(document.querySelectorAll('.trail'));
+    let frame=0, lastPaint=-100, tap=-100, gaze=0;
+    let x=0,y=0,size=0,angle=0,mouseX=-1000,mouseY=-1000;
+    let drag: {id:number, x:number, y:number, dx:number, dy:number} | null=null;
+    let moved=false, dirty=true;
 
-    function render(){
-      window.clearTimeout(timer);
-      if(!visible || document.hidden) return;
-      const rect=el.getBoundingClientRect();
-      if(!rect.width) return;
-      const progress=max(-1,min(1, (innerHeight/2-rect.top-rect.height/2)/innerHeight));
-      const shift=reduce.matches ? 0 : progress*4;
-      // Keep all movement inside the layout box, including during resize.
-      ctx.canvas.style.transform='translateY('+shift+'%) scale(.92)';
-      paint(reduce.matches?0:performance.now()/1000,rect.width,side,tap,accent);
-      if(!reduce.matches) timer=window.setTimeout(render,62);
+    function position(){
+      const box=home.getBoundingClientRect();
+      const slot=dock!.getBoundingClientRect();
+      const w=document.documentElement.clientWidth;
+      const h=innerHeight;
+      const wide=w>=1360 && h>=580;
+      const progress=clamp(scrollY/max(1,document.documentElement.scrollHeight-h));
+      const wave=reduce.matches?0:sin(progress*4*Math.PI);
+      const center=box.top+box.width/2;
+      const barY=slot.top+slot.height/2;
+      const barX=slot.left+slot.width/2;
+      const compact=min(54,slot.width || 54);
+      // Shrink inside the illustration before leaving its column.
+      const shrink=ease(clamp((box.top-70)/min(80,max(1,box.width*.22))));
+      size=mix(compact,box.width,shrink);
+      x=box.left+box.width/2;
+      y=center;
+      if(wide){
+        const edgeSize=min(92,w*.047);
+        const edgeY=h*(.43+.11*wave);
+        const exit=ease(clamp((70-box.top)/max(1,box.width*.35)));
+        x=mix(x,w-edgeSize/2-2,exit);
+        size=mix(size,edgeSize,exit);
+        y=mix(center,edgeY,exit);
+        // Only leave the margin inside an empty separator.
+        if(exit===1 && !reduce.matches){
+          for(const trail of trails){
+            const r=trail.getBoundingClientRect();
+            const delta=r.top+r.height/2-edgeY;
+            const visit=ease(clamp(1-abs(delta)/(h*.32)));
+            if(!visit) continue;
+            y+=delta*visit;
+            const cross=ease(clamp(1-abs(delta)/min(125,h*.16)));
+            x=mix(x,w/2,cross);
+            size=mix(size,min(155,r.height*.9),cross);
+            break;
+          }
+        }
+      }else{
+        const travel=ease(clamp((center-barY)/max(1,box.width/2)));
+        x=mix(barX+(w<768?wave*min(45,w*.1):0),x,travel);
+        y=max(barY,center);
+        if(box.top>h-compact){
+          x=barX;
+          y=barY;
+          size=compact;
+        }else if(y>h-size/2) {
+          size=min(size,max(compact,h-box.top));
+          y=h-size/2;
+        }
+      }
+      dirty=false;
     }
-    function point(event:PointerEvent){
-      if(!visible || reduce.matches) return;
-      const rect=el.getBoundingClientRect();
-      side=max(-1,min(1,(event.clientX-rect.left)/rect.width*2-1));
+
+    function tick(now:number){
+      frame=0;
+      if(document.hidden) return;
+      if(dirty) position();
+      const motion=!reduce.matches;
+      const distance=Math.hypot(mouseX-x,mouseY-y);
+      const pull=motion && !drag && size>60 ? .12*clamp(1-distance/120) : 0;
+      const dx=drag?drag.dx:(mouseX-x)*pull;
+      const dy=drag?drag.dy:(mouseY-y)*pull;
+      const scale=drag && moved ? min(size,105) : size;
+      const px=clamp(x+dx,scale/2,document.documentElement.clientWidth-scale/2);
+      const py=clamp(y+dy,scale/2,innerHeight-scale/2);
+      const tilt=motion?clamp(dx*.12,-16,16)+2*sin(now*.002):0;
+      angle=mix(angle,tilt,motion ? .25 : 1);
+      el.style.width=scale+'px';
+      el.style.transform='translate3d('+(px-scale/2)+'px,'+(py-scale/2)+'px,0) rotate('+angle+'deg)';
+      if(now-lastPaint>=55 || !motion){
+        paint(motion?now/1000:0,scale,gaze,tap,accent.current);
+        lastPaint=now;
+      }
+      if(motion) frame=requestAnimationFrame(tick);
     }
-    function blink(){
-      tap=reduce.matches?-100:performance.now()/1000;
-      accent=!accent;
-      render();
+    function refresh(){
+      dirty=true;
+      if(!frame) frame=requestAnimationFrame(tick);
     }
-    const observer=new IntersectionObserver(([entry])=>{
-      visible=entry.isIntersecting;
-      render();
-    });
-    observer.observe(el);
-    const resize=new ResizeObserver(render);
-    resize.observe(el);
-    window.addEventListener('pointermove',point,{passive:true});
-    document.addEventListener('visibilitychange',render);
-    reduce.addEventListener('change',render);
+    function grab(e:PointerEvent){
+      if(!e.isPrimary || e.button!==0) return;
+      moved=false;
+      el.setPointerCapture(e.pointerId);
+      drag={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};
+      el.getAnimations().forEach(a=>a.cancel());
+    }
+    function move(e:PointerEvent){
+      mouseX=e.clientX;
+      mouseY=e.clientY;
+      if(!reduce.matches) gaze=clamp((mouseX-x)/max(40,size/2),-1,1);
+      if(drag && e.pointerId===drag.id){
+        drag.dx=mouseX-drag.x;
+        drag.dy=mouseY-drag.y;
+        if(Math.hypot(drag.dx,drag.dy)>5) moved=true;
+        if(moved){
+          drag.dx=mouseX-x;
+          drag.dy=mouseY-y;
+        }
+        refresh();
+      }
+    }
+    function release(e:PointerEvent){
+      if(!drag || e.pointerId!==drag.id) return;
+      const from={transform:el.style.transform,width:el.style.width};
+      drag=null;
+      mouseX=-1000;
+      if(moved && !reduce.matches){
+        tap=performance.now()/1000;
+        el.animate([from,{}],{duration:420,easing:'cubic-bezier(.2,.85,.28,1.12)'});
+      }
+      refresh();
+    }
+    function blink(e:MouseEvent){
+      if(moved && e.detail) return;
+      accent.current=!accent.current;
+      if(!reduce.matches){
+        tap=performance.now()/1000;
+        canvas.animate([{scale:'1'},{scale:'.86 1.06'},{scale:'1.06 .93'},{scale:'1'}],{duration:430});
+      }
+      refresh();
+    }
+    const observer=new ResizeObserver(refresh);
+    [home,dock,document.body].forEach(node=>observer.observe(node));
+    window.addEventListener('scroll',refresh,{passive:true});
+    window.addEventListener('resize',refresh);
+    window.addEventListener('pointermove',move,{passive:true});
+    document.addEventListener('visibilitychange',refresh);
+    reduce.addEventListener('change',refresh);
+    el.addEventListener('pointerdown',grab);
+    el.addEventListener('lostpointercapture',release);
     el.addEventListener('click',blink);
+    refresh();
     return ()=>{
       observer.disconnect();
-      resize.disconnect();
-      clearTimeout(timer);
-      window.removeEventListener('pointermove',point);
-      document.removeEventListener('visibilitychange',render);
-      reduce.removeEventListener('change',render);
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll',refresh);
+      window.removeEventListener('resize',refresh);
+      window.removeEventListener('pointermove',move);
+      document.removeEventListener('visibilitychange',refresh);
+      reduce.removeEventListener('change',refresh);
+      el.removeEventListener('pointerdown',grab);
+      el.removeEventListener('lostpointercapture',release);
       el.removeEventListener('click',blink);
     };
   },[isDark]);
-  return <button ref={ref} type="button" className="companion" aria-label={i18n.language.startsWith('es')?'Cambiar color del ojo':'Change eye color'}>
-    <canvas aria-hidden="true" />
-  </button>
+
+  return <div ref={stage} className="pet-stage">
+    {createPortal(<button ref={ref} type="button" className="companion"
+      aria-label={i18n.language.startsWith('es')?'Toca para cambiar el color o arrastra la mascota':'Tap to change color or drag the mascot'}>
+      <canvas aria-hidden="true" />
+    </button>,document.body)}
+  </div>;
 }
