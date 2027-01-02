@@ -6,6 +6,7 @@ import { useTheme } from '@/features/theme';
 import { createPainter, type Face } from './mascotPainter';
 
 const { min, max, sin, abs } = Math;
+const desktopWidth=961;
 
 const clamp = (n:number, low=0, high=1) => max(low,min(n,high));
 const ease = (n:number) => n*n*(3-2*n);
@@ -58,7 +59,11 @@ export function Companion(){
     function findSpace(w:number,h:number,target:number,diameter:number){
       const rects=Array.from(obstacles,node=>node.getBoundingClientRect())
         .filter(r=>r.width && r.height && r.bottom>80 && r.top<h);
-      for(const d of [diameter,44,34]){
+      // Try smaller desktop sizes before falling back to the phone footprint.
+      const sizes=w>=desktopWidth
+        ? [diameter,diameter*.85,diameter*.7,60,44,34]
+        : [diameter,44,34];
+      for(const d of sizes){
         const radius=d/2+5;
         for(const cx of [w-radius,radius]){
           const low=90+radius, high=h-radius-(cx>w/2?96:12);
@@ -84,7 +89,7 @@ export function Companion(){
       const wave=reduce.matches?0:sin(progress*5*Math.PI);
       const target=h*(.49+.15*wave);
       const center=box.top+box.width/2;
-      const compact=clamp(w*.055,54,88);
+      const compact=w>=desktopWidth ? clamp(w*.084,94,144) : clamp(w*.055,54,88);
       const start=min(90,box.top+scrollY-1);
       const exit=ease(clamp((start-box.top)/max(1,box.width*.45)));
       const shrink=ease(clamp((box.top-start)/max(1,min(box.top+scrollY-start,box.width*.3))));
@@ -129,7 +134,7 @@ export function Companion(){
       const pull=motion && !drag && size>60 ? .12*clamp(1-distance/120) : 0;
       const dx=drag?drag.dx:(mouseX-x)*pull;
       const dy=drag?drag.dy:(mouseY-y)*pull;
-      const scale=drag && moved ? min(size,105) : size;
+      const scale=drag && moved ? min(size,document.documentElement.clientWidth>=desktopWidth?144:105) : size;
       const px=clamp(x+dx,scale/2,document.documentElement.clientWidth-scale/2);
       const bounce=motion && resting && !drag ? 2*sin(now*.003) : 0;
       const py=clamp(y+dy+bounce,86+scale/2,innerHeight-scale/2);
