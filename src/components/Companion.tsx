@@ -42,7 +42,7 @@ export function Companion(){
       refresh();
     },{rootMargin:'120px'});
     const watch=()=>{
-      for(const item of obstacles) if(!item.isConnected) obstacles.delete(item);
+      for(const item of obstacles) if(!item.isConnected) {visibility.unobserve(item);obstacles.delete(item);}
       document.querySelectorAll('main :is(h1,h2,h3,h4,p,button,a,summary,input,textarea,label,li,output,.song-meta,.work-pile,.intro,.folio,.cover-line,.record-widget),footer :is(a,p,button,span,h2)').forEach(node=>visibility.observe(node));
     };
     watch();
@@ -224,7 +224,7 @@ export function Companion(){
   return <div ref={stage} className="pet-stage">
     {createPortal(<button ref={ref} type="button" className="companion"
       aria-label={i18n.language.startsWith('es')?'Toca para cambiar el color o arrastra la mascota':'Tap to change color or drag the mascot'}>
-      <canvas aria-hidden="true" />
+      <canvas />
     </button>,document.body)}
   </div>;
 }

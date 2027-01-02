@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { fetchPublicProjects } from '@/shared/api/public';
 import { useLocalStorageSWR } from '@/shared/hooks/useLocalStorageSWR';
 import { commonFormatters } from '@/shared/utils/formatters';
-import { ProjectDetailSkeleton } from './components/ProjectDetailSkeleton';
+import { LoadingScreen } from '@/components/ui/LoadingScreen';
 import { ProjectHeader } from './components/ProjectHeader';
 import { ProjectInfo } from './components/ProjectInfo';
 import { ProjectContent } from './components/ProjectContent';
@@ -81,7 +81,7 @@ export function ProjectDetailPage() {
 
   usePrerenderReady(!isLoading && !!project, 250);
 
-  if (isLoading) return <ProjectDetailSkeleton />;
+  if (isLoading) return <LoadingScreen variant="inline" className="min-h-[70vh]" />;
   if (!project) return <ContentError error={error} />;
 
   return (

@@ -30,7 +30,7 @@ export function MascotStatus({face}:{face:Extract<Face,'waiting'|'lost'|'offline
       reduce.removeEventListener('change',draw);
     };
   },[isDark,face]);
-  return <canvas ref={ref} data-face={face} aria-hidden="true"
+  return <canvas ref={ref} data-face={face}
     className="block mx-auto aspect-square max-w-full"
     style={{width:face==='waiting'?'min(38vw, 150px)':'min(54vw, 240px)'}} />;
 }

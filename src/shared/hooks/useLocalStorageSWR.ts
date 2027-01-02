@@ -86,7 +86,7 @@ export function useLocalStorageSWR<T>(
     return () => {
       cancelled = true;
     };
-  }, [storageKey, loadFromCache, _ttlMs]);
+  }, [storageKey, loadFromCache]);
 
   return state;
 }

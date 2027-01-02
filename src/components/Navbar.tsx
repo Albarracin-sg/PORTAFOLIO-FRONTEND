@@ -180,7 +180,7 @@ const logoSizes = isDark ? "h-16 w-auto" : "h-14 w-auto";
             />
 
             <div className="md:hidden">
-              <button
+              <button type="button"
                 aria-label="Open menu"
                 onClick={() => dispatch({ type: "TOGGLE_MOBILE_MENU", payload: true })}
                 className={`rounded-xl border p-2.5 shadow-sm transition-all duration-300 cursor-pointer ${
