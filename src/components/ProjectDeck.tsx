@@ -110,10 +110,18 @@ export function ProjectDeck({ projects }: {projects: Project[]}) {
   function end(e:PointerEvent<HTMLFieldSetElement>){
     const g=gesture.current;
     if(!g || e.pointerId!==g.id) return;
+    // On touch, transferring implicit capture from a child to the deck
+    // bubbles a lostpointercapture from that child before pointerup.
+    if(e.type==='lostpointercapture' && e.target!==e.currentTarget) return;
     gesture.current=null;
-    if(!g.horizontal) return;
-    const commit=e.type==='pointerup' && g.amount>=.20;
-    settle(commit?wrap(active+g.direction):active,g.direction,g.amount);
+    const dx=e.clientX-g.x;
+    const dy=e.clientY-g.y;
+    const commit=e.type==='pointerup' && Math.abs(dx)>=Math.min(48,g.width*.13)
+      && (g.horizontal || Math.abs(dx)>Math.abs(dy));
+    if(!g.horizontal && !commit) return;
+    if(commit) suppressClick.current=true;
+    const direction=commit?(dx<0?1:-1):g.direction;
+    settle(commit?wrap(active+direction):active,direction,g.amount);
   }
   function pile(index:number,incoming:boolean){
     return <div key={projects[index].id} className="work-pile" data-count={Math.min(count,3)}
@@ -168,7 +176,7 @@ export function ProjectDeck({ projects }: {projects: Project[]}) {
         <fieldset aria-label={current.name} className="deck-stage" ref={deck} data-swapping={preview!==null}
           onPointerDown={begin} onPointerMove={move}
           onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}
-          onPointerLeave={e=>{if(!gesture.current?.horizontal) end(e)}}
+          onPointerLeave={e=>{if(e.pointerType==='mouse' && !gesture.current?.horizontal) end(e)}}
           onDragStart={e=>e.preventDefault()}
           onClickCapture={e=>{
             if(suppressClick.current && e.detail){

@@ -1,3 +1,4 @@
+import { MixingDesk } from './MixingDesk';
 import { SpotifyNowPlayingCard } from './SpotifyNowPlayingCard';
 import { memo, useEffect, useMemo, useRef, useReducer, useState, type PointerEvent } from "react";
 import { Briefcase, GraduationCap, MapPin, ArrowRight, Code2, Brain } from "lucide-react";
@@ -143,6 +144,15 @@ const SkillMarquee = memo(function SkillMarquee({ groups }: { groups: SkillGroup
 export default function About({ editorial }: AboutProps) {
   const { t, i18n } = useTranslation();
   const about = useMemo(() => t("about", { returnObjects: true }) as AboutDictionary, [t]);
+  const spanish=i18n.language.startsWith('es');
+  const ziro:ExperienceEntry={
+    title:spanish?'Fundador e ingeniero backend':'Founder & Backend Engineer',
+    company:'Ziro',
+    description:spanish
+      ? 'En Ziro desarrollo software a medida. Diseño APIs e integro sistemas para automatizar tareas manuales con inteligencia artificial.'
+      : 'At Ziro, I build custom software. I design APIs and connect systems to automate manual tasks with AI.',
+  };
+  const experience=[ziro,...about.professionalExperienceItems.filter(item=>item.company?.toLowerCase()!=='ziro')];
   const technicalSkillGroups = useMemo(() => about.technicalSkillGroups ?? [], [about]);
   
   // Refs para la animación de la bolita seguidora
@@ -201,8 +211,7 @@ export default function About({ editorial }: AboutProps) {
 
           {editorial ? <div className="listening">
             <div className="music-art" aria-hidden="true">
-              <img src={skateDayImg} loading="lazy" alt="" className="dark:hidden" />
-              <img src={skateNightImg} loading="lazy" alt="" className="hidden dark:block" />
+              <MixingDesk />
             </div>
             <div>
               <h2>{about.title}</h2>
@@ -292,7 +301,7 @@ export default function About({ editorial }: AboutProps) {
                   <div className="size-1.5 animate-pulse rounded-full bg-violet-500" />
                 </div>
 
-                {about.professionalExperienceItems.map((item) => (
+                {experience.map((item) => (
                   <article
                     key={`${item.company}-${item.title}`}
                     className="relative rounded-2xl border border-zinc-200 bg-white/85 p-6 transition-colors hover:border-violet-400/20 hover:bg-white dark:border-white/10 dark:bg-zinc-950/75 dark:hover:bg-zinc-900/50"
@@ -300,7 +309,7 @@ export default function About({ editorial }: AboutProps) {
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div>
                         <h3 className="text-base font-semibold text-zinc-900 dark:text-white">{item.title}</h3>
-                        {item.company && <p className="mt-0.5 text-sm text-violet-600 dark:text-violet-400">{item.company}</p>}
+                        {item.company && <p className="mt-0.5 text-sm text-violet-600 dark:text-violet-400">{item.company==='Ziro' ? <a href="https://ziro.team/" target="_blank" rel="noreferrer" className="hover:underline">Ziro ↗</a> : item.company}</p>}
                         {item.location && (
                           <p className="mt-1 flex items-center gap-1 text-xs text-zinc-600 dark:text-zinc-600">
                             <MapPin className="size-3" />{item.location}
