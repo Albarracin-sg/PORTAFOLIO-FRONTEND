@@ -12,7 +12,6 @@ export function ProjectDeck({ projects }: {projects: Project[]}) {
   const [selected,setSelected] = useState(0);
   const deck=useRef<HTMLFieldSetElement>(null);
   const [preview,setPreview]=useState<number | null>(null);
-  const tabs=useRef<HTMLDivElement>(null);
   const frame=useRef(0);
   const suppressClick=useRef(false);
   const gesture=useRef<{id:number; x:number; y:number; width:number; horizontal:boolean; amount:number; direction:number} | null>(null);
@@ -26,32 +25,12 @@ export function ProjectDeck({ projects }: {projects: Project[]}) {
 
   useEffect(()=>()=>cancelAnimationFrame(frame.current),[]);
 
-  useEffect(()=>{
-    const rail=tabs.current;
-    const tab=rail?.children[active] as HTMLElement | undefined;
-    if(!rail || !tab) return;
-    rail.scrollTo({left:tab.offsetLeft-(rail.clientWidth-tab.offsetWidth)/2,
-      behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
-  },[active]);
-
-  useEffect(()=>{
-    const rail=tabs.current;
-    if(!rail || count<2) return;
-    function scrollTabs(event:WheelEvent){
-      if(!rail || event.ctrlKey || event.shiftKey || Math.abs(event.deltaX)>=Math.abs(event.deltaY)) return;
-      const before=rail.scrollLeft;
-      rail.scrollLeft+=event.deltaY*(event.deltaMode===1?16:1);
-      if(rail.scrollLeft!==before) event.preventDefault();
-    }
-    rail.addEventListener('wheel',scrollTabs,{passive:false});
-    return ()=>rail.removeEventListener('wheel',scrollTabs);
-  },[count]);
-
-  // Only the active window follows the drag. Keep vertical page scrolling native.
+  // The pointer moves just the front card. Depth changes happen on release.
   function paint(amount:number,direction:number,dy=0){
     const node=deck.current;
     if(!node) return;
-    node.style.setProperty('--lift',`${dy-16*Math.sin(Math.PI*amount)}px`);
+    node.style.setProperty('--lift',`${dy+38*Math.sin(Math.PI*amount)}px`);
+    node.style.setProperty('--rise','0');
     node.style.setProperty('--progress',String(amount));
     node.style.setProperty('--lean',String(-direction*amount));
   }
@@ -67,22 +46,23 @@ export function ProjectDeck({ projects }: {projects: Project[]}) {
       return;
     }
     if(finish) setPreview(target);
-    const duration=Math.max(100,(finish?470:300)*Math.sqrt(Math.abs(finish-start)));
+    const duration=Math.max(100,(finish?550:300)*Math.sqrt(Math.abs(finish-start)));
     let began=0;
-    const drift=Number.parseFloat(node.style.getPropertyValue('--lift')||'0')+16*Math.sin(Math.PI*start);
+    const drift=Number.parseFloat(node.style.getPropertyValue('--lift')||'0')-38*Math.sin(Math.PI*start);
     const initialHeight=node.offsetHeight;
     let finalHeight=initialHeight;
     const step=(now:number)=>{
       if(!began){
         began=now;
         const incoming=node.querySelector<HTMLElement>('[data-incoming=true]');
-        const front=node.querySelector<HTMLElement>('[data-incoming=false]');
+        const front=node.querySelector<HTMLElement>('[data-depth="0"]');
         if(finish && incoming && front) finalHeight=initialHeight+incoming.offsetHeight-front.offsetHeight;
       }
       const t=Math.min(1,(now-began)/duration);
       const eased=start===0?t*t*(3-2*t):1-(1-t)**3;
       const p=start+(finish-start)*eased;
       paint(p,direction,drift*(1-eased));
+      if(finish) node.style.setProperty('--rise',String(eased));
       node.style.height=`${initialHeight+(finalHeight-initialHeight)*eased}px`;
       if(t<1){
         frame.current=requestAnimationFrame(step);
@@ -149,10 +129,20 @@ export function ProjectDeck({ projects }: {projects: Project[]}) {
     const direction=commit?(dx<0?1:-1):g.direction;
     settle(commit?wrap(active+direction):active,direction,g.amount);
   }
-  function card(index:number,incoming=false){
+  function card(index:number,depth:number){
     const project=projects[index];
     const description=project.description;
-    return <article key={project.id} data-incoming={incoming} inert={incoming}>
+    const front=depth===0;
+    const incoming=index===preview;
+    return <article key={project.id} data-depth={depth} data-incoming={incoming}>
+      {front ? (
+        <div className="project-spine"><Github size={17}/><strong>{project.name}</strong><small>{number(index+1)}</small></div>
+      ) : (
+        <button className="project-spine" type="button" onClick={()=>choose(index,1)}>
+          <Github size={17}/><strong>{project.name}</strong><small>{number(index+1)}</small><ArrowUpRight size={16}/>
+        </button>
+      )}
+      <div inert={!front}>
       <div className="work-art">
         <span aria-hidden="true">{project.name.slice(0,2).toUpperCase()}</span>
         {project.image && <img src={project.image} alt="" onError={e=>{e.currentTarget.hidden=true}}/>}
@@ -167,6 +157,7 @@ export function ProjectDeck({ projects }: {projects: Project[]}) {
           {project.githubUrl && <a href={project.githubUrl} target="_blank" rel="noreferrer" aria-label="GitHub"><Github size={19}/></a>}
           {project.liveUrl && <a href={project.liveUrl} target="_blank" rel="noreferrer">Demo ↗</a>}
         </div>
+      </div>
       </div>
     </article>
   }
@@ -186,19 +177,6 @@ export function ProjectDeck({ projects }: {projects: Project[]}) {
         <Link to="/projects">{t('projects.allProjects')} <ArrowRight size={16}/></Link>
       </div>
       {current && <div className="work-show">
-        <div className="project-browser">
-        <div className="project-toolbar">
-          <span className="window-dots" aria-hidden="true" />
-          <div className="project-tabs" ref={tabs}>
-            {projects.map((project,index)=>(
-              <button key={project.id} type="button" aria-pressed={active===index}
-                title={project.name} onClick={()=>choose(index)}>
-                <small>{number(index+1)}</small>
-                <span>{project.name}</span>
-              </button>
-            ))}
-          </div>
-        </div>
         <fieldset aria-label={current.name} className="deck-stage" ref={deck} data-swapping={preview!==null}
           onPointerDown={begin} onPointerMove={move}
           onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}
@@ -211,12 +189,14 @@ export function ProjectDeck({ projects }: {projects: Project[]}) {
               suppressClick.current=false;
             }
           }}>
-          <div className="work-pile">
-            {preview!==null && projects[preview] && preview!==active && card(preview,true)}
-            {card(active)}
+          <div className="work-pile" data-size={Math.min(3,count)}>
+            {count>2 && card(wrap(active+2),2)}
+            {count>1 && card(wrap(active+1),1)}
+            {preview!==null && projects[preview] && preview!==active &&
+              preview!==wrap(active+1) && preview!==wrap(active+2) && card(preview,3)}
+            {card(active,0)}
           </div>
         </fieldset>
-        </div>
         <div className="work-step">
           <button type="button" disabled={count<2} aria-label={es?'Proyecto anterior':'Previous project'} onClick={()=>shift(-1)}><ArrowLeft size={19}/></button>
           <output aria-live="polite"><span className="sr-only">{current.name}</span>{number(active+1)} / {number(count)}</output>
