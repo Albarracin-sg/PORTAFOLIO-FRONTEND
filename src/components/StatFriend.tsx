@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useId } from 'react';
 import { catImages } from '@/assets/stack/cats';
 
@@ -22,12 +23,27 @@ function features(index:number, night:boolean) {
 }
 
 export function StatFriend({index,night}:{index:number;night:boolean}) {
+  const {i18n} = useTranslation();
+  const labels = i18n.language.startsWith('es')
+    ? ['Hacer que el oso olfatee','Hacer parpadear al gato','Mover la mirada del gato','Mover los bigotes del gato']
+    : ['Make the bear sniff','Make the cat blink','Move the cat’s eyes','Twitch the cat’s whiskers'];
   const id = useId().replace(/:/g,'');
   const {cut,motion} = features(index,night);
   const image = <image href={night ? catImages[index].night : catImages[index].day} width="500" height="500" />;
   return (
-    <svg viewBox="0 0 500 500" aria-hidden="true" data-friend={index}
-      className={`stat-friend pointer-events-none absolute bottom-0 right-0 opacity-80 transition-opacity group-hover:opacity-100 ${index === 3 ? 'size-24 sm:size-32' : 'size-20 sm:size-24'}`}>
+    <button type="button" aria-label={labels[index]} data-friend={index}
+      onClick={event=>{
+        // Jump to the expressive part of the idle loop, including on repeat taps.
+        const start = [480,1272,480,456][index];
+        for (const animation of event.currentTarget.getAnimations({subtree:true})) {
+          if (animation instanceof CSSAnimation) {
+            animation.currentTime = start;
+            animation.play();
+          }
+        }
+      }}
+      className={`stat-friend cursor-pointer rounded-full absolute bottom-0 right-0 opacity-80 transition-opacity group-hover:opacity-100 ${index === 3 ? 'size-24 sm:size-32' : 'size-20 sm:size-24'}`}>
+      <svg viewBox="0 0 500 500" aria-hidden="true" className="size-full">
       <defs>
         <clipPath id={id+'base'}><path clipRule="evenodd" d={'M0 0H500V500H0Z '+cut} /></clipPath>
         <clipPath id={id+'detail'}><path d={cut} /></clipPath>
@@ -44,6 +60,7 @@ export function StatFriend({index,night}:{index:number;night:boolean}) {
             d={night?'M336 249L385 203 M361 261L424 221 M370 278L436 273':'M322 246L367 202 M344 257L404 220 M352 272L414 267'} />
         </g>
       )}
-    </svg>
+      </svg>
+    </button>
   );
 }
