@@ -10,7 +10,7 @@ export function ProjectDeck({ projects }: {projects: Project[]}) {
   const {t, i18n} = useTranslation();
   const es = i18n.language.startsWith('es');
   const [selected,setSelected] = useState(0);
-  const deck=useRef<HTMLDivElement>(null);
+  const deck=useRef<HTMLFieldSetElement>(null);
   const [preview,setPreview]=useState<number | null>(null);
   const frame=useRef(0);
   const suppressClick=useRef(false);
@@ -80,12 +80,12 @@ export function ProjectDeck({ projects }: {projects: Project[]}) {
     choose(wrap(active+delta),delta);
   }
 
-  function begin(e:PointerEvent<HTMLDivElement>){
+  function begin(e:PointerEvent<HTMLFieldSetElement>){
     suppressClick.current=false;
     if(count<2 || frame.current || !e.isPrimary || e.button!==0) return;
     gesture.current={id:e.pointerId,x:e.clientX,y:e.clientY,width:e.currentTarget.clientWidth,horizontal:false,amount:0,direction:1};
   }
-  function move(e:PointerEvent<HTMLDivElement>){
+  function move(e:PointerEvent<HTMLFieldSetElement>){
     const g=gesture.current;
     if(!g || e.pointerId!==g.id) return;
     const dx=e.clientX-g.x,dy=e.clientY-g.y;
@@ -107,7 +107,7 @@ export function ProjectDeck({ projects }: {projects: Project[]}) {
       paint(g.amount,g.direction);
     }
   }
-  function end(e:PointerEvent<HTMLDivElement>){
+  function end(e:PointerEvent<HTMLFieldSetElement>){
     const g=gesture.current;
     if(!g || e.pointerId!==g.id) return;
     gesture.current=null;
