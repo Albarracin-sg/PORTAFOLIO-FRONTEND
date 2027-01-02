@@ -202,7 +202,7 @@ export function HomePage() {
 
           <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
             {statsLoading && !githubStats
-              ? Array.from({ length: 4 }).map((_, index) => <Skeleton key={index} className="h-36 rounded-2xl" />)
+              ? ['repos', 'stars', 'forks', 'followers'].map((name) => <Skeleton key={name} className="h-36 rounded-2xl" />)
               : previewStats.map(({ label, value, icon: Icon }, index) => (
                 <Card key={label} className="group relative overflow-hidden rounded-2xl border-zinc-200/80 bg-white/85 shadow-lg shadow-zinc-200/50 transition-all duration-300 hover:-translate-y-1 hover:border-violet-300/70 hover:shadow-xl active:scale-[1.03] active:shadow-xl dark:border-white/10 dark:bg-zinc-950/75 dark:shadow-black/20 dark:hover:border-violet-400/30">
                   <CardContent className="relative p-5 sm:p-6">
@@ -216,7 +216,8 @@ export function HomePage() {
                       src={isDark ? catImages[index].night : catImages[index].day}
                       alt=""
                       aria-hidden="true"
-                      className={`pointer-events-none absolute bottom-0 right-0 opacity-80 transition-opacity group-hover:opacity-100 ${index === 3 ? 'size-24 sm:size-32' : 'size-20 sm:size-24'}`}
+                      data-friend={index}
+                      className={`stat-friend pointer-events-none absolute bottom-0 right-0 opacity-80 transition-[opacity,rotate,translate] duration-300 group-hover:opacity-100 ${index === 3 ? 'size-24 sm:size-32' : 'size-20 sm:size-24'}`}
                     />
                   </CardContent>
                 </Card>

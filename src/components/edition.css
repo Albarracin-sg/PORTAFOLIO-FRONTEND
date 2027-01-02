@@ -61,6 +61,7 @@ main .resume:not(.interactive) summary { display:none }
   background:var(--paper);
   color:var(--ink);border:0;margin-top:clamp(1rem,3vw,3rem);
   isolation:isolate;
+  overflow:clip;
   padding-bottom:21vw;
 }
 [data-edition]>footer>div:first-child {max-width: min(78%,1200px); padding:clamp(46px,5vw,90px) 0 2rem}
@@ -232,7 +233,7 @@ fieldset.deck-stage {margin-inline:0;width:100%}
 .record-widget .song-meta a.service-link:hover {text-decoration:underline}
 
 [data-edition]>footer::before {
-  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  content:"";position:absolute;inset:0 -2px max(-32px,-1.8vw);z-index:-1;pointer-events:none;
   background:white url('/forest.png') center bottom / 100% auto no-repeat;
   mix-blend-mode:multiply;
 }
@@ -307,4 +308,60 @@ fieldset.deck-stage {margin-inline:0;width:100%}
   .companion[data-sprite=sun][data-face=waiting] img {animation-duration:6s}
   @keyframes solar {0%,100%{transform:rotate(-5deg)}50%{transform:translateY(-2px) rotate(6deg)}}
   @keyframes solarPop {0%{transform:scale(.9)}45%{transform:translateY(-5px) rotate(15deg)}80%{transform:rotate(-8deg)}100%{transform:none}}
+}
+
+.contact-switch {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));position:relative;
+  isolation:isolate;background:color-mix(in srgb,var(--violet,#955cff) 10%,transparent);
+  border-radius:16px;padding:4px;
+}
+.contact-switch::before {
+  content:"";position:absolute;inset:4px auto 4px 4px;width:calc(50% - 4px);
+  background:#692bd4;border-radius:12px;box-shadow:0 3px 10px #541ba32a;
+  z-index:-1;transition:transform .36s cubic-bezier(.22,1,.36,1);
+}
+.contact-switch[data-whatsapp=true]::before {transform:translateX(100%)}
+.contact-switch label {
+  display:flex;justify-content:center;align-items:center;gap:6px;min-height:44px;
+  font-size:clamp(12px,3.5vw,14px);font-weight:600;cursor:pointer;
+  border-radius:12px;transition:color .22s;
+}
+.contact-switch label:has(:checked) {color:white}
+.contact-switch label:has(:focus-visible) {outline:2px solid var(--violet,#955cff);outline-offset:2px}
+@media(prefers-reduced-motion:no-preference) {
+  .contact-email {animation:revealField .28s ease-out}
+  @keyframes revealField {from {opacity:0;transform:translateY(-5px)}}
+  .stat-friend {transform-origin:55% 88%;animation:bearNod 5s ease-in-out infinite}
+  .stat-friend[data-friend="1"] {animation:catPeek 6s ease-in-out infinite}
+  .stat-friend[data-friend="2"] {animation:kittenHop 4.6s ease-in-out infinite}
+  .stat-friend[data-friend="3"] {animation:catLaugh 5.6s ease-in-out infinite}
+  .group:is(:hover,:active) .stat-friend {rotate:-6deg;translate:0 -4px}
+  @keyframes bearNod {
+    8%,28%,60%,80% {transform:none}
+    16%,22% {transform:rotate(9deg) translateY(-3px)}
+    68%,75% {transform:scaleY(.91)}
+  }
+  @keyframes catPeek {
+    22%,57% {transform:none}
+    31%,47% {transform:rotate(-6deg) translateY(-5%)}
+    37%,41% {transform:rotate(-3deg) translateY(-8%)}
+  }
+  @keyframes kittenHop {
+    42%,66% {transform:none}
+    46%,58% {transform:scale(.99,.88)}
+    52% {transform:translateY(-13%) rotate(6deg)}
+    62% {transform:translateY(-4%) rotate(-3deg)}
+  }
+  @keyframes catLaugh {
+    60%,84% {transform:none}
+    64%,72%,80% {transform:rotate(-4deg) translateY(-5%)}
+    68%,76% {transform:rotate(4deg) scaleY(.94)}
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .contact-switch::before,.contact-switch label {transition:none}
+}
+@media(max-width:420px) {
+  .stat-friend {width:17vw;height:17vw}
+  .stat-friend[data-friend="3"] {width:20vw;height:20vw}
 }
