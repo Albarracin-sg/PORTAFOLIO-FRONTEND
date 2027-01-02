@@ -1,3 +1,6 @@
+import { Link } from 'react-router-dom';
+import logoImg from '@/assets/logo.webp';
+import { Avatar, wink } from './Navbar/NavBrand';
 import { ArrowUpRight, Copy, Github, Linkedin, Mail, MapPin } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -38,12 +41,14 @@ export default function Footer({ isDark, onPageChange, currentPage }: FooterProp
     >
       <div className='mx-auto grid max-w-7xl gap-12 px-6 py-16 sm:px-8 lg:grid-cols-[1.2fr_.8fr_1fr] lg:gap-16 lg:py-20'>
         <div className='max-w-md'>
-          <a href='/' className='inline-flex items-center gap-3' aria-label='Juan Camilo Albarracín — inicio'>
-            <span className='flex size-11 items-center justify-center rounded-full bg-zinc-950 font-mono text-xs font-bold tracking-tight text-white dark:bg-white dark:text-zinc-950'>
-              JCA
-            </span>
-            <span className='font-semibold tracking-tight'>Juan Camilo Albarracín</span>
-          </a>
+          <Link to="/" className="brand-character inline-flex items-center gap-3" aria-label="Juan Camilo Albarracín — inicio"
+            onClick={event => {
+              wink(event.currentTarget);
+              window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+            }}>
+            <Avatar logo={isDark ? '/logoNigth.webp' : logoImg} className={isDark?'h-16 w-auto':'h-14 w-auto'} />
+            <span className="font-semibold tracking-tight">Juan Camilo Albarracín</span>
+          </Link>
           <p className='mt-5 max-w-sm text-sm leading-7 text-zinc-600 dark:text-zinc-400'>
             {t('footer.description')}
           </p>

@@ -58,9 +58,9 @@ main .resume:not(.interactive) summary { display:none }
 [data-edition] #stats>div>div:first-child p,[data-edition] #projects h2+p { display:none }
 [data-edition] #projects>section,[data-edition] #stats,[data-edition] #contact>section {padding-block:2rem}
 [data-edition]>footer {
-  --forest:#55268c;
-  background:white url('/forest.png') center bottom / 100% auto no-repeat;
-  color:#32174c; border:none; margin-top:4rem;
+  background:var(--paper);
+  color:var(--ink);border:0;margin-top:clamp(1rem,3vw,3rem);
+  isolation:isolate;
   padding-bottom:21vw;
 }
 [data-edition]>footer>div:first-child {max-width: min(78%,1200px); padding:clamp(46px,5vw,90px) 0 2rem}
@@ -68,14 +68,13 @@ main .resume:not(.interactive) summary { display:none }
 [data-edition]>footer>div:nth-child(2)>div {padding-inline:0}
 [data-edition]>footer :is(p,h2,a,span,button,div) {color:inherit;border-color:#55268c33}
 [data-edition]>footer :is(a,button):hover {color:#713cbb;text-decoration:underline}
-[data-edition]>footer a>span.rounded-full {background:var(--forest);color:white}
 [data-edition]>footer h2 {font-family:Georgia,serif;font-size:14px}
 @media(max-width:1050px){
   [data-edition]>footer>div:first-child {max-width:88%;padding-bottom:1rem}
   [data-edition]>footer>div:nth-child(2)>div {flex-wrap:wrap;justify-content:center}
 }
 @media(max-width:760px){
-  [data-edition]>footer {background-size:100% 50vw;padding-bottom:32vw}
+  [data-edition]>footer {padding-bottom:32vw}
   [data-edition]>footer>div:nth-child(2)>div {align-items:center;text-align:center;gap:6px;flex-direction:column;font-size:9px}
 }
 @media(max-width:960px) {
@@ -106,7 +105,7 @@ main .resume:not(.interactive) summary { display:none }
   .cover-spread {padding-bottom:60px}
   .listening {display:flex; flex-direction:column;gap:12px; margin:0 auto 2rem; text-align:center; max-width:460px}
   .listening .music-art {width:min(58%,220px)}
-  [data-edition]>footer>div:first-child {gap:1.8rem;padding-bottom:1.2rem}
+  [data-edition]>footer>div:first-child {gap:1.8rem;padding-block:18px 1.2rem}
 }
 @media(prefers-reduced-motion:reduce){.cover *,.companion {transition:none!important}}
 
@@ -137,11 +136,16 @@ main .resume:not(.interactive) summary { display:none }
 .work-index button[aria-pressed=true] svg {opacity:1}
 .work-index>a,.work-actions,.work-actions a,.work-step {display:flex;align-items:center;gap:13px;font-weight:600;font-size:14px}
 .work-index>a {margin-top:26px;color:var(--violet)}
-.work-pile { --peek:68px; display:grid; isolation:isolate; perspective:1200px;touch-action:pan-y; margin:0 0 20px; padding-top:calc(2 * var(--peek)) }
+.deck-stage {
+  --progress:0; --lean:0; position:relative; isolation:isolate; margin-bottom:20px;
+  touch-action:pan-y pinch-zoom; user-select:none; -webkit-user-select:none;
+}
+.deck-stage img {-webkit-user-drag:none}
+.work-pile { --peek:68px; display:grid; isolation:isolate; perspective:1200px; padding-top:calc(2 * var(--peek)) }
 .work-pile[data-count="2"] {padding-top:var(--peek)}
 .work-pile[data-count="1"] {padding-top:0}
-.work-pile article {grid-area:1/1;position:relative;min-width:0;border-radius:26px;overflow:hidden;border:1px solid var(--rule);background:var(--paper);box-shadow:0 10px 25px #28123d16;transition:transform .48s cubic-bezier(.22,.7,.1,1);transform-origin:top center}
-.work-pile article[data-depth="0"] {z-index:3;animation:swapIn .42s ease-out}
+.work-pile article {grid-area:1/1;position:relative;min-width:0;border-radius:26px;overflow:hidden;border:1px solid var(--rule);background:var(--paper);box-shadow:0 10px 25px #28123d16;transform-origin:top center}
+.work-pile article[data-depth="0"] {z-index:3}
 .work-pile article[data-depth="1"] {z-index:2;transform:translateY(calc(-1 * var(--peek))) scaleX(.951);background:#ddcff9;color:#2b1547}
 .work-pile article[data-depth="2"] {z-index:1;transform:translateY(calc(-2 * var(--peek))) scaleX(.90);background:#472279;color:#fff}
 .peek {display:flex;align-items:center;gap:13px;width:100%;height:var(--peek);padding:8px 22px;font-size:16px;cursor:pointer;text-align:left;transition:background .25s}
@@ -154,7 +158,17 @@ main .resume:not(.interactive) summary { display:none }
  .peek {padding:8px 12px;gap:8px;font-size:13px}
  .peek img {width:62px}
 }
-@keyframes swapIn {from {transform:translateY(-6%) rotate(3deg);opacity:.35}to {transform:none;opacity:1}}
+.work-pile[data-incoming=true] {position:absolute;inset:0 0 auto;z-index:-1;pointer-events:none}
+.deck-stage[data-swapping=true] .work-pile {will-change:transform,opacity;pointer-events:none}
+.deck-stage[data-swapping=true] .work-pile[data-incoming=false] {
+  opacity:calc(1 - var(--progress));
+  transform:translate3d(calc(var(--lean) * 22%),calc(var(--progress) * -12%),0)
+    rotate(calc(var(--lean) * 5deg)) scale(calc(1 - var(--progress) * .14));
+}
+.deck-stage[data-swapping=true] .work-pile[data-incoming=true] {
+  opacity:min(1,calc(var(--progress) * 2.5));
+  transform:translateY(calc((var(--progress) - 1) * var(--peek))) scale(calc(.95 + var(--progress) * .05));
+}
 .work-art {background:linear-gradient(135deg,#311455,#7944cc);display:grid;place-items:center;position:relative;aspect-ratio:2/1;color:white}
 .work-art span {font:clamp(46px,7vw,105px) Anton,sans-serif}
 .work-art img {position:absolute;inset:0;object-fit:cover;width:100%;height:100%}
@@ -215,21 +229,19 @@ main .resume:not(.interactive) summary { display:none }
 .record-widget .song-meta a.service-link {display:inline;color:inherit;opacity:.8;border:0;font:inherit}
 .record-widget .song-meta a.service-link:hover {text-decoration:underline}
 
-.dark [data-edition]>footer {
-  isolation:isolate;
-  background:var(--paper);
-  color:var(--ink);
-}
-.dark [data-edition]>footer::before {
+[data-edition]>footer::before {
   content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:white url('/forest.png') center bottom / 100% auto no-repeat;
+  mix-blend-mode:multiply;
+}
+.dark [data-edition]>footer::before {
   filter:invert(1) hue-rotate(180deg);
   mix-blend-mode:screen;
 }
 .dark [data-edition]>footer :is(a,button):hover {color:var(--violet)}
 .dark [data-edition]>footer :is(a,button) {border-color:var(--rule)}
 @media(max-width:760px){
-  .dark [data-edition]>footer::before {background-size:100% 50vw}
+  [data-edition]>footer::before {background-size:100% 50vw}
   .record-widget {margin:auto;max-width:340px}
   .listening {gap:26px}
 }
