@@ -45,7 +45,10 @@ export function Companion(){
     },{rootMargin:'120px'});
     const watch=()=>{
       for(const item of obstacles) if(!item.isConnected) {visibility.unobserve(item);obstacles.delete(item);}
-      document.querySelectorAll('main :is(h1,h2,h3,h4,p,button,a,summary,input,textarea,label,li,output,.song-meta,.work-pile,.intro,.folio,.cover-line,.record-widget),footer :is(a,p,button,span,h2)').forEach(node=>{ visibility.observe(node); });
+      document.querySelectorAll('main :is(h1,h2,h3,h4,p,button,a,summary,input,textarea,label,li,output,.song-meta,.deck-stage,.intro,.folio,.cover-line,.record-widget),footer :is(a,p,button,span,h2)').forEach(node=>{
+        // Treat the deck as a stable obstacle while its cards animate.
+        if(!node.parentElement?.closest('.deck-stage')) visibility.observe(node);
+      });
     };
     watch();
     const updates=new MutationObserver(()=>{watch();refresh()});
