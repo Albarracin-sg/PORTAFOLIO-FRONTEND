@@ -150,7 +150,7 @@ export function ProjectDeck({ projects }: {projects: Project[]}) {
         </div>
   }
   return (
-    <div role="group" aria-roledescription={es?"carrusel":"carousel"} aria-label={t("projects.title")} className="workshop" onKeyDown={event=>{
+    <fieldset aria-roledescription={es?"carrusel":"carousel"} aria-label={t("projects.title")} className="workshop" onKeyDown={event=>{
       if(count<2) return;
       if(event.key==='ArrowRight') shift(1);
       if(event.key==='ArrowLeft') shift(-1);
@@ -165,7 +165,7 @@ export function ProjectDeck({ projects }: {projects: Project[]}) {
         <Link to="/projects">{t('projects.allProjects')} <ArrowRight size={16}/></Link>
       </div>
       {current && <div className="work-show">
-        <div role="group" aria-label={current.name} className="deck-stage" ref={deck} data-swapping={preview!==null}
+        <fieldset aria-label={current.name} className="deck-stage" ref={deck} data-swapping={preview!==null}
           onPointerDown={begin} onPointerMove={move}
           onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}
           onPointerLeave={e=>{if(!gesture.current?.horizontal) end(e)}}
@@ -179,13 +179,13 @@ export function ProjectDeck({ projects }: {projects: Project[]}) {
           }}>
           {pile(active,false)}
           {preview!==null && projects[preview] && preview!==active && pile(preview,true)}
-        </div>
+        </fieldset>
         <div className="work-step">
           <button type="button" disabled={count<2} aria-label={es?'Proyecto anterior':'Previous project'} onClick={()=>shift(-1)}><ArrowLeft size={19}/></button>
           <output aria-live="polite"><span className="sr-only">{current.name}</span>{number(active+1)} / {number(count)}</output>
           <button type="button" disabled={count<2} aria-label={es?'Proyecto siguiente':'Next project'} onClick={()=>shift(1)}><ArrowRight size={19}/></button>
         </div>
       </div>}
-    </div>
+    </fieldset>
   );
 }

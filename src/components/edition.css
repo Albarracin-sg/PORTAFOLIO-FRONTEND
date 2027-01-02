@@ -127,6 +127,8 @@ main .resume:not(.interactive) summary { display:none }
 [data-edition] .pill-rail a:hover:not([aria-current]) {color:var(--violet)}
 .workshop {width:min(86%,1130px);margin:4rem auto;display:grid;grid-template-columns: .78fr 1.22fr;align-items:center;gap:8%}
 .work-index,.work-show {min-width:0}
+fieldset.workshop,fieldset.deck-stage {min-inline-size:0;padding:0;border:0}
+fieldset.deck-stage {margin-inline:0;width:100%}
 .work-index h2 {font-size:clamp(46px,5vw,78px);line-height:1;margin-bottom:34px}
 .work-index button {display:flex;align-items:center;gap:16px;width:100%;padding:17px 8px;border-top:1px solid var(--rule);text-align:left;transition:padding .3s,color .3s;cursor:pointer}
 .work-index button[aria-pressed=true],.work-index button:hover {color:var(--violet);padding-left:18px}
