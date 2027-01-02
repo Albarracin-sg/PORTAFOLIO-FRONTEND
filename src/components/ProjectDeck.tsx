@@ -25,8 +25,7 @@ export function ProjectDeck({ projects }: {projects: Project[]}) {
 
   useEffect(()=>()=>cancelAnimationFrame(frame.current),[]);
 
-  // Only two piles are mounted during a swap. The gesture updates compositor
-  // properties directly, without rendering the project list on every move.
+  // Only the foreground card tracks the pointer. The two headers stay mounted.
   function paint(amount:number,direction:number){
     const node=deck.current;
     if(!node) return;
@@ -52,7 +51,9 @@ export function ProjectDeck({ projects }: {projects: Project[]}) {
     const step=(now:number)=>{
       if(!began){
         began=now;
-        if(finish) finalHeight=node.querySelector<HTMLElement>('[data-incoming=true]')?.offsetHeight ?? initialHeight;
+        const incoming=node.querySelector<HTMLElement>('[data-incoming=true]');
+        const front=node.querySelector<HTMLElement>('[data-depth="0"][data-incoming=false]');
+        if(finish && incoming && front) finalHeight=initialHeight+incoming.offsetHeight-front.offsetHeight;
       }
       const t=Math.min(1,(now-began)/duration);
       const eased=start===0?t*t*(3-2*t):1-(1-t)**3;
@@ -123,39 +124,34 @@ export function ProjectDeck({ projects }: {projects: Project[]}) {
     const direction=commit?(dx<0?1:-1):g.direction;
     settle(commit?wrap(active+direction):active,direction,g.amount);
   }
-  function pile(index:number,incoming:boolean){
-    return <div key={projects[index].id} className="work-pile" data-count={Math.min(count,3)}
-      data-incoming={incoming} inert={incoming}>
-          {Array.from({length:Math.min(count,3)},(_,depth)=>{
-            const project=projects[(index+depth)%count];
-            const description=project.description;
-            return <article key={project.id} data-depth={depth}>
-              {depth>0 && <button className="peek" type="button" onClick={()=>choose((index+depth)%count,1)}>
-                {project.image && <img alt="" src={project.image} onError={event=>{event.currentTarget.hidden=true}}/>}
-                <small>{number((index+depth)%count+1)}</small>
-                <strong>{project.name}</strong>
-                <ArrowUpRight size={18}/>
-              </button>}
-              {!depth && <>
-              <div className="work-art">
-                <span aria-hidden="true">{project.name.slice(0,2).toUpperCase()}</span>
-                {project.image && <img src={project.image} alt="" onError={e=>{e.currentTarget.hidden=true}}/>}
-              </div>
-              <div className="work-info">
-                <div>{Array.from(new Set(project.technologies.map(name=>name.toUpperCase()))).slice(0,4).join('  /  ')}</div>
-                <h3>{project.name}</h3>
-                <p>{typeof description==='string' ? description :
-                  (es?description?.es:description?.en)||description?.es||description?.en}</p>
-                <div className="work-actions">
-                  <Link to={`/projects/${project.id}`}>{t('projects.filters.viewDetails')} <ArrowUpRight size={16}/></Link>
-                  {project.githubUrl && <a href={project.githubUrl} target="_blank" rel="noreferrer" aria-label="GitHub"><Github size={19}/></a>}
-                  {project.liveUrl && <a href={project.liveUrl} target="_blank" rel="noreferrer">Demo ↗</a>}
-                </div>
-              </div>
-              </>}
-            </article>
-          })}
+  function card(index:number,depth:number,incoming=false){
+    const project=projects[index];
+    const description=project.description;
+    return <article key={depth ? `peek-${depth}-${project.id}` : `card-${project.id}`} data-depth={depth} data-incoming={incoming} inert={incoming}>
+      {depth>0 && <button className="peek" type="button" onClick={()=>choose(index,1)}>
+        {project.image && <img alt="" src={project.image} onError={event=>{event.currentTarget.hidden=true}}/>}
+        <small>{number(index+1)}</small>
+        <strong>{project.name}</strong>
+        <ArrowUpRight size={18}/>
+      </button>}
+      {!depth && <>
+      <div className="work-art">
+        <span aria-hidden="true">{project.name.slice(0,2).toUpperCase()}</span>
+        {project.image && <img src={project.image} alt="" onError={e=>{e.currentTarget.hidden=true}}/>}
+      </div>
+      <div className="work-info">
+        <div>{Array.from(new Set(project.technologies.map(name=>name.toUpperCase()))).slice(0,4).join('  /  ')}</div>
+        <h3>{project.name}</h3>
+        <p>{typeof description==='string' ? description :
+          (es?description?.es:description?.en)||description?.es||description?.en}</p>
+        <div className="work-actions">
+          <Link to={`/projects/${project.id}`}>{t('projects.filters.viewDetails')} <ArrowUpRight size={16}/></Link>
+          {project.githubUrl && <a href={project.githubUrl} target="_blank" rel="noreferrer" aria-label="GitHub"><Github size={19}/></a>}
+          {project.liveUrl && <a href={project.liveUrl} target="_blank" rel="noreferrer">Demo ↗</a>}
         </div>
+      </div>
+      </>}
+    </article>
   }
   return (
     <fieldset aria-roledescription={es?"carrusel":"carousel"} aria-label={t("projects.title")} className="workshop" onKeyDown={event=>{
@@ -185,8 +181,12 @@ export function ProjectDeck({ projects }: {projects: Project[]}) {
               suppressClick.current=false;
             }
           }}>
-          {pile(active,false)}
-          {preview!==null && projects[preview] && preview!==active && pile(preview,true)}
+          <div className="work-pile" data-count={Math.min(count,3)}>
+            {count>2 && card(wrap(active+2),2)}
+            {count>1 && card(wrap(active+1),1)}
+            {preview!==null && projects[preview] && preview!==active && card(preview,0,true)}
+            {card(active,0)}
+          </div>
         </fieldset>
         <div className="work-step">
           <button type="button" disabled={count<2} aria-label={es?'Proyecto anterior':'Previous project'} onClick={()=>shift(-1)}><ArrowLeft size={19}/></button>

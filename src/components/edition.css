@@ -161,16 +161,14 @@ fieldset.deck-stage {margin-inline:0;width:100%}
  .peek {padding:8px 12px;gap:8px;font-size:13px}
  .peek img {width:62px}
 }
-.work-pile[data-incoming=true] {position:absolute;inset:0 0 auto;z-index:-1;pointer-events:none}
-.deck-stage[data-swapping=true] .work-pile {will-change:transform,opacity;pointer-events:none}
-.deck-stage[data-swapping=true] .work-pile[data-incoming=false] {
-  opacity:calc(1 - var(--progress));
-  transform:translate3d(calc(var(--lean) * 22%),calc(var(--progress) * -12%),0)
-    rotate(calc(var(--lean) * 5deg)) scale(calc(1 - var(--progress) * .14));
+.work-pile article[data-incoming=true] {
+  position:absolute;inset:0 0 auto;pointer-events:none;z-index:3;
 }
-.deck-stage[data-swapping=true] .work-pile[data-incoming=true] {
-  opacity:min(1,calc(var(--progress) * 2.5));
-  transform:translateY(calc((var(--progress) - 1) * var(--peek))) scale(calc(.95 + var(--progress) * .05));
+.deck-stage[data-swapping=true] {overflow:clip;overflow-clip-margin:2px}
+.deck-stage[data-swapping=true] .work-pile {pointer-events:none}
+.deck-stage[data-swapping=true] article[data-depth="0"][data-incoming=false] {
+  z-index:4;will-change:transform;
+  transform:translate3d(calc(var(--lean) * 102%),0,0);
 }
 .work-art {background:linear-gradient(135deg,#311455,#7944cc);display:grid;place-items:center;position:relative;aspect-ratio:2/1;color:white}
 .work-art span {font:clamp(46px,7vw,105px) Anton,sans-serif}
@@ -331,31 +329,29 @@ fieldset.deck-stage {margin-inline:0;width:100%}
 @media(prefers-reduced-motion:no-preference) {
   .contact-email {animation:revealField .28s ease-out}
   @keyframes revealField {from {opacity:0;transform:translateY(-5px)}}
-  .stat-friend {transform-origin:55% 88%;animation:bearNod 5s ease-in-out infinite}
-  .stat-friend[data-friend="1"] {animation:catPeek 6s ease-in-out infinite}
-  .stat-friend[data-friend="2"] {animation:kittenHop 4.6s ease-in-out infinite}
-  .stat-friend[data-friend="3"] {animation:catLaugh 5.6s ease-in-out infinite}
-  .group:is(:hover,:active) .stat-friend {rotate:-6deg;translate:0 -4px}
-  @keyframes bearNod {
-    8%,28%,60%,80% {transform:none}
-    16%,22% {transform:rotate(9deg) translateY(-3px)}
-    68%,75% {transform:scaleY(.91)}
+  .stat-sniff {transform-origin:44% 67%;animation:sniff 4s infinite ease-in-out}
+  .stat-sleep {transform-origin:50% 63%;animation:slowBlink 5.3s infinite ease-in-out}
+  .stat-sleep.night {transform-origin:50% 57.5%}
+  .stat-watch {animation:lookAround 6s infinite ease-in-out}
+  .stat-whiskers {animation:whiskerTwitch 3.8s ease-in-out infinite}
+  .stat-whiskers.right {animation-delay:.12s}
+  @keyframes sniff {
+    12%,21%,30% {transform:none}
+    17%,25% {transform:scale(1.12,1.19) rotate(4deg)}
   }
-  @keyframes catPeek {
-    22%,57% {transform:none}
-    31%,47% {transform:rotate(-6deg) translateY(-5%)}
-    37%,41% {transform:rotate(-3deg) translateY(-8%)}
+  @keyframes slowBlink {
+    24%,42%,47%,54% {transform:none}
+    30%,38%,50% {transform:scaleY(.18)}
   }
-  @keyframes kittenHop {
-    42%,66% {transform:none}
-    46%,58% {transform:scale(.99,.88)}
-    52% {transform:translateY(-13%) rotate(6deg)}
-    62% {transform:translateY(-4%) rotate(-3deg)}
+  @keyframes lookAround {
+    8%,62% {transform:none}
+    12%,33% {transform:translate(-4%,-1%)}
+    37%,58% {transform:translate(4%,1%)}
   }
-  @keyframes catLaugh {
-    60%,84% {transform:none}
-    64%,72%,80% {transform:rotate(-4deg) translateY(-5%)}
-    68%,76% {transform:rotate(4deg) scaleY(.94)}
+  @keyframes whiskerTwitch {
+    12%,32%,68%,88% {transform:none}
+    16%,24%,72%,80% {transform:rotate(10deg)}
+    20%,28%,76%,84% {transform:rotate(-8deg)}
   }
 }
 @media(prefers-reduced-motion:reduce) {
