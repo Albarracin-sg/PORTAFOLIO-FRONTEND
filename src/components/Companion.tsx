@@ -43,7 +43,7 @@ export function Companion(){
     },{rootMargin:'120px'});
     const watch=()=>{
       for(const item of obstacles) if(!item.isConnected) {visibility.unobserve(item);obstacles.delete(item);}
-      document.querySelectorAll('main :is(h1,h2,h3,h4,p,button,a,summary,input,textarea,label,li,output,.song-meta,.work-pile,.intro,.folio,.cover-line,.record-widget),footer :is(a,p,button,span,h2)').forEach(node=>visibility.observe(node));
+      document.querySelectorAll('main :is(h1,h2,h3,h4,p,button,a,summary,input,textarea,label,li,output,.song-meta,.work-pile,.intro,.folio,.cover-line,.record-widget),footer :is(a,p,button,span,h2)').forEach(node=>{ visibility.observe(node); });
     };
     watch();
     const updates=new MutationObserver(()=>{watch();refresh()});
@@ -130,8 +130,8 @@ export function Companion(){
       const py=clamp(y+dy+bounce,86+scale/2,innerHeight-scale/2);
       const tilt=motion?clamp(dx*.12,-16,16)+2*sin(now*.002):0;
       angle=mix(angle,tilt,motion ? .25 : 1);
-      el.style.width=scale+'px';
-      el.style.transform='translate3d('+(px-scale/2)+'px,'+(py-scale/2)+'px,0) rotate('+angle+'deg)';
+      el.style.width=`${scale}px`;
+      el.style.transform=`translate3d(${px-scale/2}px,${py-scale/2}px,0) rotate(${angle}deg)`;
       if(now-lastPaint>=55 || !motion){
         const time=motion?now/1000:0;
         face=drag?'surprised':time-tap<1.15?'happy':
@@ -151,7 +151,7 @@ export function Companion(){
       moved=false;
       el.setPointerCapture(e.pointerId);
       drag={id:e.pointerId,x:e.clientX,y:e.clientY,dx:0,dy:0};
-      el.getAnimations().forEach(a=>a.cancel());
+      el.getAnimations().forEach(a=>{ a.cancel(); });
       refresh();
     }
     function move(e:PointerEvent){
@@ -195,7 +195,7 @@ export function Companion(){
       refresh();
     }
     const observer=new ResizeObserver(refresh);
-    [home,document.body].forEach(node=>observer.observe(node));
+    [home,document.body].forEach(node=>{ observer.observe(node); });
     window.addEventListener('scroll',scroll,{passive:true});
     window.addEventListener('resize',refresh);
     window.addEventListener('pointermove',move,{passive:true});
