@@ -1,7 +1,7 @@
 [data-edition] {
-  --paper: #faf7ef;
+  --paper: #fcfaff;
   --ink: #251936;
-  --violet: #6c32d4;
+  --violet: #6025c7;
   --rule: color-mix(in srgb,var(--ink) 24%,transparent);
   background:var(--paper);
   color:var(--ink);
@@ -30,9 +30,8 @@
 .portrait-stage { position:relative; width:100%; text-align:center; color:var(--violet) }
 
 .pet-stage {width:100%;aspect-ratio:1;max-width:min(580px,68svh);margin:auto}
-.pet-dock {display:block;width:54px;height:54px;flex:none}
 .companion {
-  position:fixed;left:0;top:0;z-index:51;width:0;aspect-ratio:1;
+  position:fixed;left:0;top:0;z-index:39;width:0;aspect-ratio:1;
   padding:0;border:0;background:transparent;touch-action:none;
   user-select:none;cursor:grab;border-radius:50%;will-change:transform;
 }
@@ -203,14 +202,12 @@ main .resume:not(.interactive) summary { display:none }
 
 .brand-face {position:relative;display:block}
 .brand-face img {display:block}
-.brand-blink {position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;animation:blinkEyes 4.7s steps(1,end) infinite}
-@keyframes blinkEyes {0%,34%,40%,100%{opacity:0} 31%,37%{opacity:1}}
+.brand-blink {position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;animation:blinkEyes 5.2s ease-in-out infinite}
+@keyframes blinkEyes {0%,33%,43%,100%{opacity:0} 34%,41%{opacity:1}}
 .brand-character {transform-origin:50% 84%}
-.brand-character:is(:hover,:focus-visible) .brand-blink {animation:navWink .65s steps(1,end)}
-@keyframes navWink {0%,48%,100%{opacity:0} 18%{opacity:1}}
+.brand-face:hover .brand-blink,.brand-character:focus-visible .brand-blink {animation:navWink .85s ease-in-out}
+@keyframes navWink {0%,70%,100%{opacity:0} 12%,58%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.brand-face .brand-blink {animation:none!important}}
-.brand-character:hover,.brand-character:focus-visible {animation:brandWave .62s ease-in-out}
-@keyframes brandWave {0%,100%{transform:none}26%{transform:rotate(-15deg) translateY(-4px)}58%{transform:rotate(12deg)}80%{transform:rotate(-5deg)}}
 [data-edition] .pill-rail a {transition:transform .22s,color .22s}
 [data-edition] .pill-rail a:hover {transform:translateY(-2px)}
 @media(prefers-reduced-motion:reduce){.brand-character,.brand-character:hover,.brand-character:focus-visible{animation:none}[data-edition] .pill-rail a:hover {transform:none}}
@@ -236,17 +233,13 @@ main .resume:not(.interactive) summary { display:none }
   .record-widget {margin:auto;max-width:340px}
   .listening {gap:26px}
 }
-@media(max-width:767px){
-  .pet-dock {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
-}
 @media(min-width:768px) and (max-width:930px){
-  .pet-dock {width:44px}
   [data-edition] .pill-rail a {padding-inline:6px}
 }
 
 @media(prefers-reduced-motion:no-preference){
   .brand-face {transition:rotate .35s ease}
-  [data-edition]>nav:has(button:hover) .brand-face {rotate:9deg}
+  .brand-face:hover {rotate:-5deg}
   .cover-links svg,.record-widget button svg {transition:transform .32s ease}
   .cover-links a:first-child:hover svg {transform:translate(3px,-3px)}
   .record-widget button:hover svg {transform:rotate(60deg)}

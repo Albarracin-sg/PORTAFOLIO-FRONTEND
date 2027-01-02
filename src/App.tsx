@@ -9,7 +9,7 @@ import { HomePage } from '@/pages/HomePage';
 import { AdminLoginPage } from '@/pages/Admin/LoginPage';
 import { AdminDashboardPage } from '@/pages/Admin/DashboardPage';
 import ScrollToTop from './components/ui/ScrollToTop';
-import loadingImg from '@/assets/looading.png';
+import { LoadingScreen } from '@/components/ui/LoadingScreen';
 
 const StatsPage = lazy(() => import('./pages/StatsPage/index').then(m => ({ default: m.StatsPage })));
 const AllProjectsPage = lazy(() => import('./pages/AllProjectsPage/index').then(m => ({ default: m.AllProjectsPage })));
@@ -26,21 +26,7 @@ const BlogAdminPage = lazy(() => import('./pages/Admin/BlogPage').then(m => ({ d
 const BlogEditPage = lazy(() => import('./pages/Admin/BlogEditPage').then(m => ({ default: m.BlogEditPage })));
 
 function PageFallback() {
-  return (
-    <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4">
-      <img
-        src={loadingImg}
-        alt=""
-        aria-hidden="true"
-        className="w-16 h-16 sm:w-20 sm:h-20 object-contain animate-pulse"
-      />
-      <div className="flex gap-1.5">
-        <div className="size-1 rounded-full bg-violet-400 animate-bounce [animation-delay:-0.3s]" />
-        <div className="size-1 rounded-full bg-violet-400 animate-bounce [animation-delay:-0.15s]" />
-        <div className="size-1 rounded-full bg-violet-400 animate-bounce" />
-      </div>
-    </div>
-  );
+  return <LoadingScreen variant="inline" className="min-h-[65vh]" />;
 }
 
 function useDecorativeIcons() {

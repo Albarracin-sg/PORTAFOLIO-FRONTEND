@@ -15,6 +15,7 @@ type SWRState<T> = {
   data: T | null;
   isLoading: boolean;
   isFromCache: boolean;
+  error?: unknown;
 };
 
 /**
@@ -75,10 +76,10 @@ export function useLocalStorageSWR<T>(
         localStorage.setItem(storageKey, JSON.stringify(entry));
         setState({ data: fresh, isLoading: false, isFromCache: false });
       })
-      .catch(() => {
+      .catch((error: unknown) => {
         if (cancelled) return;
         if (!cached.data) {
-          setState({ data: null, isLoading: false, isFromCache: false });
+          setState({ data: null, isLoading: false, isFromCache: false, error });
         }
       });
 

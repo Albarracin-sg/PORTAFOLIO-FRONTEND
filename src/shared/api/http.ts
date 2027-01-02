@@ -12,6 +12,15 @@ type RequestOptions = {
   cache?: RequestCache;
 };
 
+export class HttpError extends Error {
+  readonly status: number;
+  constructor(status:number, message:string){
+    super(message);
+    this.status=status;
+    this.name='HttpError';
+  }
+}
+
 export class RateLimitError extends Error {
   constructor(message: string) {
     super(message);
@@ -51,7 +60,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
 
   if (!response.ok) {
     const errorText = await response.text();
-    throw new Error(errorText || `Request failed with status ${response.status}`);
+    throw new HttpError(response.status, errorText || `Request failed with status ${response.status}`);
   }
 
   if (response.status === 204) {

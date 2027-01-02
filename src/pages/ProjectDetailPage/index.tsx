@@ -1,3 +1,4 @@
+import { ContentError } from '@/components/ContentError';
 import { useEffect, useMemo, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -18,7 +19,7 @@ export function ProjectDetailPage() {
   const { i18n } = useTranslation();
   const navigate = useNavigate();
 
-  const { data: projects, isLoading } = useLocalStorageSWR(
+  const { data: projects, isLoading, error } = useLocalStorageSWR(
     'public-projects-cache',
     fetchPublicProjects,
   );
@@ -36,12 +37,6 @@ export function ProjectDetailPage() {
     }
   }, [id, navigate]);
 
-  // Redirect: proyecto no encontrado y ya cargó (cache miss o fetch falló)
-  useEffect(() => {
-    if (!isLoading && !project && id) {
-      navigate('/projects', { replace: true });
-    }
-  }, [isLoading, project, id, navigate]);
 
   const formatDate = useCallback(
     (value: string) => {
@@ -87,7 +82,7 @@ export function ProjectDetailPage() {
   usePrerenderReady(!isLoading && !!project, 250);
 
   if (isLoading) return <ProjectDetailSkeleton />;
-  if (!project) return null;
+  if (!project) return <ContentError error={error} />;
 
   return (
     <div className="min-h-screen pt-28 pb-24 selection:bg-violet-500/30">

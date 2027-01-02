@@ -1,3 +1,4 @@
+import { Avatar } from './NavBrand';
 import { Link } from "react-router-dom";
 import { Check, FileText, Loader2, LogOut, Moon, Sun, X } from "lucide-react";
 import { AdminLoginModal } from "@/features/admin/AdminLoginModal";
@@ -101,7 +102,7 @@ export function MobileMenu({
             className="cursor-pointer"
             onClick={() => handleNavClick("home")}
           >
-            <img src={logo} alt="Juan Albarracín" className={logoClassName} />
+            <Avatar logo={logo} className={logoClassName} />
           </Link>
           <button
             onClick={onClose}
