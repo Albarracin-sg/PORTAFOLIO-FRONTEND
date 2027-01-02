@@ -1,6 +1,5 @@
 import { ProjectDeck } from '@/components/ProjectDeck';
 import { useLocation } from 'react-router-dom';
-import { Companion } from '@/components/Companion';
 import { Cover } from '@/components/Cover';
 import { useEffect, useReducer } from 'react';
 import { Link } from 'react-router-dom';
@@ -253,6 +252,5 @@ function Trail(){
     <svg aria-hidden="true" viewBox="0 0 1200 180" preserveAspectRatio="none">
       <path d="M-20 120 C120 178 180 4 320 95 S470 180 450 93 S362 93 445 118 S590 40 658 60 S825 176 916 92 Q1050 -6 1230 82" />
     </svg>
-    <Companion />
   </div>
 }

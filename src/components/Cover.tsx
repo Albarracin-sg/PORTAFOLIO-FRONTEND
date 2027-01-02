@@ -31,9 +31,7 @@ export function Cover() {
         </div>
         <div className="portrait-stage">
           <Companion />
-          <span className="spark" aria-hidden="true">✳</span>
-          <span className="tag" aria-hidden="true">{'{ }'}</span>
-          <small>{es ? 'Toca el ojo o desplázate ↓' : 'Tap the eye or scroll ↓'}</small>
+
         </div>
       </div>
       <div className="cover-line">

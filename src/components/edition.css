@@ -29,19 +29,16 @@
 .cover-line span:nth-child(2),.cover-line a:hover { color:var(--violet) }
 .portrait-stage { position:relative; width:100%; text-align:center; color:var(--violet) }
 
-.portrait-stage small { display:block; font:12px monospace; margin-top:14px }
-.spark,.tag { position:absolute; font:italic 3vw Georgia,serif; transform:rotate(-14deg) }
-.spark { top:12%;left:2% }
-.tag { right:0;bottom:12%;transform:rotate(14deg) }
+.pet-stage {width:100%;aspect-ratio:1;max-width:min(580px,68svh);margin:auto}
+.pet-dock {display:block;width:54px;height:54px;flex:none}
 .companion {
-  display:block; position:relative; width:100%; aspect-ratio:1;
-  padding:0; margin-inline:auto; border:0; background:transparent;
-  overflow:hidden; contain:paint; touch-action:pan-y; cursor:pointer;
-  pointer-events:auto; border-radius:16%;
+  position:fixed;left:0;top:0;z-index:51;width:0;aspect-ratio:1;
+  padding:0;border:0;background:transparent;touch-action:none;
+  user-select:none;cursor:grab;border-radius:50%;will-change:transform;
 }
-.companion canvas { position:absolute;inset:0;display:block; width:100%;height:100%;pointer-events:none }
-.portrait-stage .companion { max-width:min(580px,68svh) }
-.portrait-stage :is(.tag,.spark) {pointer-events:none}
+.companion:active {cursor:grabbing}
+.companion:focus-visible {outline:2px dashed #995ce8;outline-offset:2px}
+.companion canvas {display:block;width:100%;height:100%;pointer-events:none}
 .music-art {display:grid;place-items:center;min-width:0}
 .music-art img {width:100%;max-width:380px;aspect-ratio:1;object-fit:contain}
 [data-edition] main>section { scroll-margin-top:72px }
@@ -57,7 +54,8 @@
 main .resume:not(.interactive) summary { display:none }
 .trail { position:relative; display:grid; place-items:center; width:100%; margin:1rem auto; pointer-events:none }
 .trail svg { width:100%; height:82%; position:absolute; inset:9% 0; fill:none; stroke:var(--violet); opacity:.42; stroke-dasharray:4 9;stroke-linecap:round;stroke-width:1.5 }
-.trail .companion { width:clamp(130px,14vw,220px);position:relative;background:radial-gradient(closest-side,var(--paper) 82%,transparent 100%) }
+.trail {height:clamp(90px,9vw,150px)}
+@media(min-width:1360px){.trail {height:180px}}
 [data-edition] #stats>div>div:first-child p,[data-edition] #projects h2+p { display:none }
 [data-edition] #projects>section,[data-edition] #stats,[data-edition] #contact>section {padding-block:2rem}
 [data-edition]>footer {
@@ -89,23 +87,24 @@ main .resume:not(.interactive) summary { display:none }
   .cover { padding-top:86px; min-height:auto }
   .cover-spread {display:grid; grid-template-columns:minmax(0,1fr); gap:0; width:100%; margin:auto; max-width:525px; padding:20px 0 26px; text-align:center; justify-items:center}
   .cover-copy {display:contents}
-  .cover-copy h1 {width:100%;grid-row:2}
+  .cover-copy h1 {width:93%;grid-row:2}
   .cover-copy .folio {grid-row:1;justify-content:center}
-  .portrait-stage {grid-row:3; width:min(74%,300px);margin:0 auto 18px}
-  .portrait-stage .companion {max-width:34svh}
-  .portrait-stage small {margin:2px auto 0;font-size:11px}
-  .cover-copy p {grid-row:4;margin-inline:auto;font-size:clamp(18px,5.4vw,24px)}
+  .portrait-stage {grid-row:3;width:min(58%,235px);margin:20px auto 26px}
+  .pet-stage {max-width:27svh}
+  .cover-copy p {grid-row:4;margin-inline:auto;font-size:clamp(17px,4.7vw,21px);line-height:1.32;max-width:29ch}
   .cover-links {grid-row:5;justify-content:center;max-width:100%}
   .cover-line {align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-around}
   .cover-copy .signature {display:block;margin:16px auto 8px}
-  .spark,.tag { font-size:26px }
   .signature { margin:15px 0 }
-  .cover-links { margin-top:20px; gap:7px }
+  .cover-links { margin-top:28px; gap:9px }
   .cover-links a { min-height:42px; padding:0 12px; font-size:12px }
   .cover-links a:last-child { width:42px }
   .cover-links a { white-space:nowrap }
   .cover-links a:not(:last-child) { padding-inline:clamp(7px,2.5vw,12px) }
-  .cover-line span:last-child { display:none }
+  .cover-line {display:none}
+  .cover-links a:nth-child(2) {border:0;padding-inline:4px}
+  .cover-links a:last-child {display:none}
+  .cover-spread {padding-bottom:60px}
   .listening {display:flex; flex-direction:column;gap:12px; margin:0 auto 2rem; text-align:center; max-width:460px}
   .listening .music-art {width:min(58%,220px)}
   [data-edition]>footer>div:first-child {gap:1.8rem;padding-bottom:1.2rem}
@@ -169,7 +168,7 @@ main .resume:not(.interactive) summary { display:none }
 .work-step {justify-content:center;gap:20px}
 .work-step button,.record-widget :is(a,button) {width:42px;height:42px;flex-shrink:0;display:grid;place-items:center;border:1px solid currentColor;border-radius:100%;cursor:pointer}
 .work-step button:hover,.record-widget :is(a,button):hover {color:var(--violet)}
-.record-widget {padding:12px 16px 12px 12px;display:flex;align-items:center;gap:12px;max-width:100%;background:var(--ink,#28183e);color:var(--paper,#fff);border-radius:24px;text-align:left}
+.record-widget {padding:8px 0;display:flex;align-items:center;gap:12px;max-width:100%;color:inherit;text-align:left}
 .vinyl {width:68px;aspect-ratio:1;flex-shrink:0;border-radius:50%;background:repeating-radial-gradient(#15111e 0 2px,#392e4c 3px 4px);display:grid;place-items:center;box-shadow:0 0 0 1px #b788f4}
 .vinyl>* {width:48%;height:48%;border-radius:50%;background:#b288fa;color:#251936;display:grid;place-items:center;object-fit:cover}
 .record-widget[data-playing=true] .vinyl {animation:recordTurn 9s linear infinite}
@@ -179,8 +178,8 @@ main .resume:not(.interactive) summary { display:none }
 .song-meta strong {font-size:14px;margin:4px 0}
 .song-meta span {font-size:12px}
 .song-meta progress {height:4px;width:100%;margin-top:8px;accent-color:#ae85ff}
-.record-widget :is(a,button) {width:34px;height:34px;border-color:#ad94ce77}
-.record-widget :is(a,button):hover {color:#bb90ff}
+.record-widget :is(a,button) {width:34px;height:34px;border:0}
+.record-widget :is(a,button):hover {color:var(--violet)}
 @media(max-width:990px){
   [data-edition] .pill-rail {gap:0}
   [data-edition] .pill-rail a {font-size:12px;padding-inline:9px}
@@ -209,8 +208,6 @@ main .resume:not(.interactive) summary { display:none }
 .brand-character {transform-origin:50% 84%}
 .brand-character:is(:hover,:focus-visible) .brand-blink {animation:navWink .65s steps(1,end)}
 @keyframes navWink {0%,48%,100%{opacity:0} 18%{opacity:1}}
-.nav-signature {position:absolute;left:50%;transform:translateX(-50%);font:600 19px Georgia,serif;letter-spacing:-.055em;color:var(--ink);pointer-events:none;white-space:nowrap}
-.nav-signature i {font-weight:400;color:var(--violet)}
 @media(prefers-reduced-motion:reduce){.brand-face .brand-blink {animation:none!important}}
 .brand-character:hover,.brand-character:focus-visible {animation:brandWave .62s ease-in-out}
 @keyframes brandWave {0%,100%{transform:none}26%{transform:rotate(-15deg) translateY(-4px)}58%{transform:rotate(12deg)}80%{transform:rotate(-5deg)}}
@@ -220,3 +217,43 @@ main .resume:not(.interactive) summary { display:none }
 
 .record-widget .song-meta a.service-link {display:inline;color:inherit;opacity:.8;border:0;font:inherit}
 .record-widget .song-meta a.service-link:hover {text-decoration:underline}
+
+.dark [data-edition]>footer {
+  isolation:isolate;
+  background:var(--paper);
+  color:var(--ink);
+}
+.dark [data-edition]>footer::before {
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:white url('/forest.png') center bottom / 100% auto no-repeat;
+  filter:invert(1) hue-rotate(180deg);
+  mix-blend-mode:screen;
+}
+.dark [data-edition]>footer :is(a,button):hover {color:var(--violet)}
+.dark [data-edition]>footer :is(a,button) {border-color:var(--rule)}
+@media(max-width:760px){
+  .dark [data-edition]>footer::before {background-size:100% 50vw}
+  .record-widget {margin:auto;max-width:340px}
+  .listening {gap:26px}
+}
+@media(max-width:767px){
+  .pet-dock {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+}
+@media(min-width:768px) and (max-width:930px){
+  .pet-dock {width:44px}
+  [data-edition] .pill-rail a {padding-inline:6px}
+}
+@media(min-width:1360px) and (min-height:580px){.pet-dock{position:absolute;right:0}}
+@media(prefers-reduced-motion:no-preference){
+  .brand-face {transition:rotate .35s ease}
+  [data-edition]>nav:has(button:hover) .brand-face {rotate:9deg}
+  .cover-links svg,.record-widget button svg {transition:transform .32s ease}
+  .cover-links a:first-child:hover svg {transform:translate(3px,-3px)}
+  .record-widget button:hover svg {transform:rotate(60deg)}
+  .signature g {animation:signIn .65s ease-out both}
+  @keyframes signIn {from{opacity:0;translate:-12px 4px}to{opacity:1;translate:0 0}}
+  @supports(animation-timeline:view()){
+    .trail svg {animation:trace linear both;animation-timeline:view();animation-range:entry 0% exit 100%}
+    @keyframes trace {from{stroke-dashoffset:100}to{stroke-dashoffset:-100}}
+  }
+}
