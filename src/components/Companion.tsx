@@ -22,6 +22,8 @@ export function Companion(){
     const el=ref.current!;
     const home=stage.current!;
     const canvas=el.querySelector('canvas')!;
+    const sun=el.querySelector('img')!;
+
     const ctx=canvas.getContext('2d');
     if(!ctx) return;
     const paint=createPainter(ctx,isDark);
@@ -132,12 +134,17 @@ export function Companion(){
       angle=mix(angle,tilt,motion ? .25 : 1);
       el.style.width=`${scale}px`;
       el.style.transform=`translate3d(${px-scale/2}px,${py-scale/2}px,0) rotate(${angle}deg)`;
+      const compact=(resting || scale<=156) && sun.complete && sun.naturalWidth>0;
+      if(el.dataset.sprite!==(compact?'sun':'ascii')) {
+        el.dataset.sprite=compact?'sun':'ascii';
+        lastPaint=-100;
+      }
       if(now-lastPaint>=55 || !motion){
         const time=motion?now/1000:0;
         face=drag?'surprised':time-tap<1.15?'happy':
           motion && now-idleSince>9000?'waiting':'awake';
         if(el.dataset.face!==face) el.dataset.face=face;
-        paint(time,scale,gaze,tap,accent.current,face);
+        if(!compact) paint(time,scale,gaze,tap,accent.current,face);
         lastPaint=now;
       }
       if(motion) frame=requestAnimationFrame(tick);
@@ -186,7 +193,8 @@ export function Companion(){
       accent.current=!accent.current;
       if(!reduce.matches){
         tap=performance.now()/1000;
-        canvas.animate([{scale:'1'},{scale:'.86 1.06'},{scale:'1.06 .93'},{scale:'1'}],{duration:430});
+        const sprite=el.dataset.sprite==='sun'?sun:canvas;
+        sprite.animate([{scale:'1'},{scale:'.86 1.06'},{scale:'1.06 .93'},{scale:'1'}],{duration:430});
       }
       refresh();
     }
@@ -201,6 +209,7 @@ export function Companion(){
     window.addEventListener('pointermove',move,{passive:true});
     document.addEventListener('visibilitychange',refresh);
     reduce.addEventListener('change',refresh);
+    sun.addEventListener('load',refresh);
     el.addEventListener('pointerdown',grab);
     el.addEventListener('lostpointercapture',release);
     el.addEventListener('click',blink);
@@ -215,6 +224,7 @@ export function Companion(){
       window.removeEventListener('pointermove',move);
       document.removeEventListener('visibilitychange',refresh);
       reduce.removeEventListener('change',refresh);
+      sun.removeEventListener('load',refresh);
       el.removeEventListener('pointerdown',grab);
       el.removeEventListener('lostpointercapture',release);
       el.removeEventListener('click',blink);
@@ -223,8 +233,9 @@ export function Companion(){
 
   return <div ref={stage} className="pet-stage">
     {createPortal(<button ref={ref} type="button" className="companion"
-      aria-label={i18n.language.startsWith('es')?'Toca para cambiar el color o arrastra la mascota':'Tap to change color or drag the mascot'}>
+      aria-label={i18n.language.startsWith('es')?'Toca o arrastra la mascota':'Tap or drag the mascot'}>
       <canvas />
+      <img src="/sol.png" alt="" width="256" height="256" draggable={false} />
     </button>,document.body)}
   </div>;
 }

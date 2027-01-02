@@ -1,3 +1,4 @@
+import { Link, useLocation } from 'react-router-dom';
 import { Companion } from './Companion';
 import { ArrowDown, ArrowUpRight, CodeXml, Download, Github } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -6,6 +7,7 @@ import './edition.css';
 
 export function Cover() {
   const { t, i18n } = useTranslation();
+  const { hash } = useLocation();
   const es = i18n.language.startsWith('es');
   return (
     <div className="cover">
@@ -24,7 +26,14 @@ export function Cover() {
           </h1>
           <p>{es ? 'Diseño APIs, conecto sistemas y construyo aplicaciones con inteligencia artificial.' : 'I design APIs, connect systems and build applications with AI.'}</p>
           <div className="cover-links">
-            <a href="#projects">{t('hero.viewProjects')} <ArrowUpRight size={19}/></a>
+            <Link to="/#projects" onClick={event=>{
+              if(hash==='#projects' && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey){
+                event.preventDefault();
+                document.getElementById('projects')?.scrollIntoView({
+                  behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'
+                });
+              }
+            }}>{t('hero.viewProjects')} <ArrowUpRight size={19}/></Link>
             <a href={cvPdf} download="Juan_Albarracin_CV.pdf"><Download size={16}/> {t('nav.downloadCV')}</a>
             <a href="https://github.com/Albarracin-sg" aria-label="GitHub"><Github size={20}/></a>
           </div>
