@@ -6,7 +6,7 @@ import { ArrowLeft, Calendar, User, ExternalLink, ArrowUpRight } from "lucide-re
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingScreen } from "@/components/ui/LoadingScreen";
 import { Markdown } from "@/components/ui/markdown";
 import { ARTICLE_INTERACTION, fetchBlogArticleBySlug, trackBlogInteraction } from "@/shared/api/blog";
 import { fetchDiagramsByProject, type Diagram } from "@/shared/api/diagrams";
@@ -20,7 +20,7 @@ import { usePrerenderReady } from "@/shared/seo/usePrerenderReady";
 
 function resolveLocale(field: Record<string, string> | null | undefined, locale: string): string {
   if (!field) return '';
-  return field[locale] ?? field['es'] ?? field['en'] ?? Object.values(field)[0] ?? '';
+  return field[locale] ?? field.es ?? field.en ?? Object.values(field)[0] ?? '';
 }
 
 const DIAGRAM_HEADING = /^#{1,3}\s+(Arquitectura|Architecture)\s*$/im;
@@ -199,7 +199,7 @@ export function BlogDetailPage() {
 
   usePrerenderReady(!isLoading && !!article, 250);
 
-  if (isLoading) return <BlogDetailSkeleton />;
+  if (isLoading) return <LoadingScreen variant="inline" className="min-h-[70vh]" />;
   if (!article) return <ContentError error={error} />;
 
   return (
@@ -309,33 +309,6 @@ export function BlogDetailPage() {
               {t("blog.backToBlog")}
             </Button>
           </Link>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function BlogDetailSkeleton() {
-  return (
-    <div className="min-h-screen pt-28 pb-24">
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 space-y-6">
-        <Skeleton className="h-10 w-32 rounded-full" />
-        <Skeleton className="aspect-[21/9] w-full rounded-2xl" />
-        <div className="flex gap-2">
-          <Skeleton className="h-6 w-16 rounded-full" />
-          <Skeleton className="h-6 w-20 rounded-full" />
-        </div>
-        <Skeleton className="h-12 w-3/4 rounded-lg" />
-        <div className="flex gap-4">
-          <Skeleton className="h-5 w-32 rounded-lg" />
-          <Skeleton className="h-5 w-40 rounded-lg" />
-        </div>
-        <Skeleton className="h-6 w-full rounded-lg" />
-        <Skeleton className="h-6 w-5/6 rounded-lg" />
-        <div className="space-y-3 pt-6">
-          {Array.from({ length: 8 }).map((_, i) => (
-            <Skeleton key={i} className="h-4 w-full rounded-lg" />
-          ))}
         </div>
       </div>
     </div>

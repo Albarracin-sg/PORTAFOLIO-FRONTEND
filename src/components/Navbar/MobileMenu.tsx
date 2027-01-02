@@ -104,7 +104,7 @@ export function MobileMenu({
           >
             <Avatar logo={logo} className={logoClassName} />
           </Link>
-          <button
+          <button type="button"
             onClick={onClose}
             className={`size-9 flex items-center justify-center rounded-xl transition-colors cursor-pointer bg-zinc-100 dark:bg-white/5 hover:bg-zinc-200 dark:hover:bg-white/10 ${mobileMutedClass}`}
             aria-label="Close menu"
@@ -224,7 +224,7 @@ export function MobileMenu({
                     </span>
                     Admin
                   </Link>
-                  <button
+                  <button type="button"
                     onClick={() => {
                       logout();
                       onClose();

@@ -17,7 +17,7 @@ export function ContentError({error}:{error:unknown}){
     </h1>
     <div className="flex gap-6 text-violet-700 dark:text-violet-300">
       <Link to="/">{es?'Volver al inicio':'Back home'}</Link>
-      {!invalid && <button onClick={()=>window.location.reload()}>{es?'Reintentar':'Try again'}</button>}
+      {!invalid && <button type="button" onClick={()=>window.location.reload()}>{es?'Reintentar':'Try again'}</button>}
     </div>
   </section>;
 }
