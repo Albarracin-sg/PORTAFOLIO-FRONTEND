@@ -139,7 +139,7 @@ export function ProjectDeck({ projects }: {projects: Project[]}) {
                 <p>{typeof description==='string' ? description :
                   (es?description?.es:description?.en)||description?.es||description?.en}</p>
                 <div className="work-actions">
-                  <Link to={'/projects/'+project.id}>{t('projects.filters.viewDetails')} <ArrowUpRight size={16}/></Link>
+                  <Link to={`/projects/${project.id}`}>{t('projects.filters.viewDetails')} <ArrowUpRight size={16}/></Link>
                   {project.githubUrl && <a href={project.githubUrl} target="_blank" rel="noreferrer" aria-label="GitHub"><Github size={19}/></a>}
                   {project.liveUrl && <a href={project.liveUrl} target="_blank" rel="noreferrer">Demo ↗</a>}
                 </div>
@@ -150,7 +150,7 @@ export function ProjectDeck({ projects }: {projects: Project[]}) {
         </div>
   }
   return (
-    <div className="workshop" onKeyDown={event=>{
+    <div role="group" aria-roledescription={es?"carrusel":"carousel"} aria-label={t("projects.title")} className="workshop" onKeyDown={event=>{
       if(count<2) return;
       if(event.key==='ArrowRight') shift(1);
       if(event.key==='ArrowLeft') shift(-1);
@@ -165,7 +165,7 @@ export function ProjectDeck({ projects }: {projects: Project[]}) {
         <Link to="/projects">{t('projects.allProjects')} <ArrowRight size={16}/></Link>
       </div>
       {current && <div className="work-show">
-        <div className="deck-stage" ref={deck} data-swapping={preview!==null}
+        <div role="group" aria-label={current.name} className="deck-stage" ref={deck} data-swapping={preview!==null}
           onPointerDown={begin} onPointerMove={move}
           onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}
           onPointerLeave={e=>{if(!gesture.current?.horizontal) end(e)}}
