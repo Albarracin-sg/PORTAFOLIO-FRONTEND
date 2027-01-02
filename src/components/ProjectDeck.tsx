@@ -36,7 +36,7 @@ export function ProjectDeck({ projects }: {projects: Project[]}) {
 
   useEffect(()=>{
     const rail=tabs.current;
-    if(!rail) return;
+    if(!rail || count<2) return;
     function scrollTabs(event:WheelEvent){
       if(!rail || event.ctrlKey || event.shiftKey || Math.abs(event.deltaX)>=Math.abs(event.deltaY)) return;
       const before=rail.scrollLeft;
